@@ -1,5 +1,35 @@
 const { hashPassword, verifyPassword, signToken, supabaseQuery, getAuthenticatedUser } = require('./_lib/security');
 
+const DEFAULT_ADMIN_EMAIL = 'mailsforxparte@gmail.com';
+
+function isAdminEmail(email) {
+  const normalized = String(email || '').trim().toLowerCase();
+  if (!normalized) return false;
+
+  const envAdmins = String(process.env.ADMIN_EMAIL || '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+
+  return normalized === DEFAULT_ADMIN_EMAIL || envAdmins.includes(normalized);
+}
+
+function buildUserPayload(user) {
+  const admin = isAdminEmail(user.email);
+  const activePro = admin || Boolean(user.pro_expires_at && new Date(user.pro_expires_at) > new Date());
+
+  return {
+    id: user.id,
+    full_name: user.full_name,
+    email: user.email,
+    plan: admin ? 'season' : (activePro ? user.plan : 'free'),
+    pro_expires_at: user.pro_expires_at,
+    free_questions_used: user.free_questions_used || 0,
+    isPro: activePro,
+    isAdmin: admin
+  };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
 
@@ -7,7 +37,7 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const user = await getAuthenticatedUser(req);
       if (!user) return res.status(401).json({ error: 'Not authenticated' });
-      return res.status(200).json({ user });
+      return res.status(200).json({ user: buildUserPayload(user) });
     }
 
     if (req.method !== 'POST') {
@@ -33,6 +63,7 @@ module.exports = async (req, res) => {
         return res.status(409).json({ error: 'This email is already registered. Please log in.' });
       }
 
+      const admin = isAdminEmail(cleanEmail);
       const passwordHash = hashPassword(password);
       const created = await supabaseQuery('users', {
         method: 'POST',
@@ -40,23 +71,16 @@ module.exports = async (req, res) => {
           full_name: fullName.trim(),
           email: cleanEmail,
           password_hash: passwordHash,
-          plan: 'free',
+          plan: admin ? 'season' : 'free',
           free_questions_used: 0
         })
       });
 
       const user = created[0];
-      const token = signToken({ id: user.id, email: user.email });
+      const token = signToken({ id: user.id, email: user.email, isAdmin: admin });
       return res.status(201).json({
         token,
-        user: {
-          id: user.id,
-          full_name: user.full_name,
-          email: user.email,
-          plan: 'free',
-          free_questions_used: 0,
-          isPro: false
-        }
+        user: buildUserPayload(user)
       });
     }
 
@@ -70,19 +94,11 @@ module.exports = async (req, res) => {
         return res.status(401).json({ error: 'Invalid email or password.' });
       }
 
-      const isPro = user.pro_expires_at && new Date(user.pro_expires_at) > new Date();
-      const token = signToken({ id: user.id, email: user.email });
+      const admin = isAdminEmail(user.email);
+      const token = signToken({ id: user.id, email: user.email, isAdmin: admin });
       return res.status(200).json({
         token,
-        user: {
-          id: user.id,
-          full_name: user.full_name,
-          email: user.email,
-          plan: isPro ? user.plan : 'free',
-          pro_expires_at: user.pro_expires_at,
-          free_questions_used: user.free_questions_used,
-          isPro: Boolean(isPro)
-        }
+        user: buildUserPayload(user)
       });
     }
 
