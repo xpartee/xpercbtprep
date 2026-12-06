@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XperCBTprep — 90% Exam Relief Scholarship | WAEC, JAMB & NECO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+  <!-- 90% Discount Top Banner -->
+  <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white text-center py-2.5 px-4 text-xs sm:text-sm font-semibold">
+    🎓 EXAM SEASON RELIEF: <span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded font-extrabold mx-1">90% OFF SCHOLARSHIP</span>
+    Unlock all 20 WAEC/JAMB/NECO subjects from ₦2,000/mo <span class="line-through text-emerald-300 ml-1">₦20,000</span>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-lg shadow-sm">X</div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900">XperCBT<span class="text-emerald-600">prep</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">WAEC • JAMB • NECO</span>
+        </div>
+      </div>
+
+      <div id="navAuthArea" class="flex items-center gap-2.5">
+        <button onclick="openAuthModal('login')" class="text-sm font-semibold text-slate-700 hover:text-emerald-600 px-3 py-2">Log In</button>
+        <button onclick="openAuthModal('register')" class="text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl shadow-sm">Create Free Account</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="max-w-6xl mx-auto px-4 pt-10 pb-8">
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm grid lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 px-3.5 py-1.5 rounded-full text-xs font-bold">
+          <span>🔥 Limited Exam Season Support</span>
+          <span>•</span>
+          <span>5 Free Trial Questions Included</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
+          Pass WAEC, JAMB & NECO on Your First Sitting with <span class="text-emerald-600">AI-Powered CBT</span>
+        </h1>
+        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+          Practice thousands of verified past questions across 20 subjects (Sciences, Accounting, Marketing, Fisheries, Animal Husbandry & Arts) with instant 24/7 step-by-step AI explanations.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button onclick="startPracticeFlow()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3.5 rounded-xl shadow-md transition">
+            Start Free 5-Question Trial →
+          </button>
+          <a href="#pricing" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-6 py-3.5 rounded-xl transition">
+            Claim 90% Discount
+          </a>
+        </div>
+      </div>
+
+      <!-- Account & Status Card -->
+      <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Student Portal Status</span>
+          <span id="badgePlan" class="text-xs font-extrabold bg-slate-800 text-amber-300 px-2.5 py-1 rounded-full">GUEST MODE</span>
+        </div>
+        <div id="portalGuestView" class="space-y-3">
+          <p class="text-sm text-slate-300">Register with your email and password in 10 seconds to unlock your 5 free trial questions and save your exam progress securely.</p>
+          <button onclick="openAuthModal('register')" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl transition">
+            Register Now (Free Trial)
+          </button>
+        </div>
+        <div id="portalUserView" class="hidden space-y-3">
+          <p class="text-sm text-slate-300">Welcome back, <strong id="userDisplayName" class="text-white">Student</strong></p>
+          <div class="bg-slate-800/80 rounded-xl p-3.5 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Free Trial Quota Used</span>
+            <span id="trialCounterText" class="text-sm font-extrabold text-amber-400">0 / 5 Questions</span>
+          </div>
+          <a href="#pricing" id="portalUpgradeBtn" class="block text-center w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl transition">
+            Upgrade to Unlimited Pro (90% Off)
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive CBT Simulator -->
+  <section id="cbtSection" class="max-w-6xl mx-auto px-4 py-6">
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Live Exam CBT Simulator</h2>
+          <p class="text-sm text-slate-500">Select any of the 20 subjects and exam body to load verified questions from our secure server.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <select id="examTypeSelect" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold bg-white">
+            <option value="utme">JAMB (UTME)</option>
+            <option value="wassce">WAEC (WASSCE)</option>
+            <option value="neco">NECO</option>
+          </select>
+          <select id="subjectSelect" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold bg-white">
+            <option value="mathematics">Mathematics</option>
+            <option value="english">English Language</option>
+            <option value="physics">Physics</option>
+            <option value="chemistry">Chemistry</option>
+            <option value="biology">Biology</option>
+            <option value="further_mathematics">Further Mathematics</option>
+            <option value="agric">Agricultural Science</option>
+            <option value="accounting">Financial Accounting</option>
+            <option value="commerce">Commerce</option>
+            <option value="economics">Economics</option>
+            <option value="marketing">Marketing</option>
+            <option value="government">Government</option>
+            <option value="literature">Literature-in-English</option>
+            <option value="crs">Christian Religious Studies (CRS)</option>
+            <option value="irs">Islamic Religious Studies (IRS)</option>
+            <option value="civic">Civic Education</option>
+            <option value="geography">Geography</option>
+            <option value="data_processing">Data Processing</option>
+            <option value="animal_husbandry">Animal Husbandry</option>
+            <option value="fisheries">Fisheries</option>
+          </select>
+          <button onclick="loadQuestions()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+            Load Questions
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Area -->
+      <div id="cbtContainer" class="space-y-6">
+        <div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+          <p class="text-slate-600 font-semibold mb-3">Choose a subject above and click <strong>Load Questions</strong> to begin.</p>
+          <button onclick="loadQuestions()" class="bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm">Start Practice Now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- XperAI Tutor Section -->
+  <section class="max-w-6xl mx-auto px-4 py-6">
+    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+      <div class="max-w-3xl space-y-4">
+        <span class="text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full">24/7 XperAI Personal Teacher</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold">Stuck on Any Past Question or Calculation?</h2>
+        <p class="text-slate-300 text-sm sm:text-base">Paste any difficult WAEC, JAMB, or NECO question below and get a step-by-step Nigerian curriculum breakdown instantly.</p>
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <input id="aiPromptInput" type="text" placeholder="e.g., Solve 2x^2 - 5x - 3 = 0 step by step..." class="flex-1 bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+          <button onclick="askAiTutor()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-6 py-3 rounded-xl text-sm whitespace-nowrap">
+            Ask XperAI
+          </button>
+        </div>
+        <div id="aiReplyBox" class="hidden bg-slate-950/80 border border-slate-700 rounded-2xl p-5 text-sm text-slate-200 whitespace-pre-line leading-relaxed"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 90% Discount Pricing Section -->
+  <section id="pricing" class="max-w-6xl mx-auto px-4 py-12">
+    <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+      <span class="text-xs font-extrabold uppercase tracking-wider bg-red-100 text-red-700 px-3 py-1 rounded-full">90% Exam Season Scholarship Active</span>
+      <h2 class="text-3xl font-extrabold text-slate-900">Invest Less Than a Snack to Secure Your Admission</h2>
+      <p class="text-slate-600 text-sm">Instant activation via OPay, PalmPay, Kuda, Bank Transfer, USSD, or Debit Card powered by Paystack.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+      <!-- Monthly Plan -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 text-lg">Monthly Pro Pass</span>
+            <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">SAVE 90%</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-4xl font-extrabold text-slate-900">₦2,000</span>
+            <span class="text-sm text-slate-400 line-through">₦20,000</span>
+            <span class="text-xs text-slate-500">/ 30 days</span>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2.5 pt-3">
+            <li>✅ Unlimited WAEC, JAMB & NECO Past Questions</li>
+            <li>✅ All 20 Subjects (Sciences, Commercial, Arts & Trade)</li>
+            <li>✅ Unlimited 24/7 XperAI Step-by-Step Explanations</li>
+            <li>✅ Instant Bank Transfer / OPay / PalmPay Activation</li>
+          </ul>
+        </div>
+        <button onclick="initiatePaystack('monthly', 2000)" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3.5 rounded-xl transition">
+          Pay ₦2,000 & Unlock Now
+        </button>
+      </div>
+
+      <!-- One-Time Season Pass -->
+      <div class="bg-emerald-950 text-white rounded-3xl border-2 border-emerald-500 p-8 shadow-xl flex flex-col justify-between space-y-6 relative">
+        <div class="absolute -top-3.5 right-6 bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full">MOST POPULAR</div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white text-lg">Full Exam Season Pass</span>
+            <span class="bg-emerald-500/20 text-emerald-300 text-xs font-extrabold px-2.5 py-1 rounded-full">ONE-TIME FEE</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-4xl font-extrabold text-amber-400">₦5,000</span>
+            <span class="text-sm text-emerald-300/60 line-through">₦50,000</span>
+            <span class="text-xs text-emerald-200">/ 6 months</span>
+          </div>
+          <ul class="text-sm text-emerald-100 space-y-2.5 pt-3">
+            <li>✅ Covers Entire WAEC + JAMB + NECO Season (180 Days)</li>
+            <li>✅ No Monthly Renewals — Pay Once, Use Everywhere</li>
+            <li>✅ Unlimited XperAI Homework & Essay Solver</li>
+            <li>✅ Priority Speed on Exam Morning</li>
+          </ul>
+        </div>
+        <button onclick="initiatePaystack('season', 5000)" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3.5 rounded-xl transition">
+          Pay ₦5,000 One-Time Pass
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Registration / Login Modal -->
+  <div id="authModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 id="authModalTitle" class="text-xl font-extrabold text-slate-900">Create Student Account</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Register with your email and password before practicing or upgrading so your Pro subscription is safely tied to your account.</p>
+
+      <form id="authForm" onsubmit="submitAuth(event)" class="space-y-4">
+        <div id="fullNameField">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+          <input id="authFullName" type="text" placeholder="e.g., Amina Musa" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+          <input id="authEmail" type="email" required placeholder="student@example.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Password (min. 6 characters)</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div id="authErrorMsg" class="hidden text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-xl"></div>
+        <button type="submit" id="authSubmitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm">
+          Create Account & Get 5 Free Questions
+        </button>
+      </form>
+
+      <div class="text-center text-xs text-slate-600">
+        <span id="authSwitchText">Already have an account?</span>
+        <button type="button" onclick="toggleAuthMode()" id="authSwitchBtn" class="font-bold text-emerald-600 ml-1">Log In</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let authMode = 'register';
+    let currentUser = null;
+    let currentQuestions = [];
+    let selectedAnswers = {};
+    let paystackPublicKey = '';
+
+    async function initApp() {
+      try {
+        const cfgRes = await fetch('/api/verify-payment');
+        const cfg = await cfgRes.json();
+        paystackPublicKey = cfg.paystackPublicKey || '';
+      } catch {}
+
+      const token = localStorage.getItem('xper_token');
+      if (token) {
+        try {
+          const res = await fetch('/api/auth', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setUserSession(token, data.user);
+          } else {
+            localStorage.removeItem('xper_token');
+          }
+        } catch {}
+      }
+    }
+
+    function setUserSession(token, user) {
+      localStorage.setItem('xper_token', token);
+      currentUser = user;
+
+      document.getElementById('navAuthArea').innerHTML = `
+        <span class="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full">${user.isPro ? 'PRO ACTIVE' : 'FREE TRIAL'}</span>
+        <button onclick="logout()" class="text-xs font-bold text-slate-500 hover:text-red-600 px-2 py-1">Logout</button>
+      `;
+
+      document.getElementById('portalGuestView').classList.add('hidden');
+      document.getElementById('portalUserView').classList.remove('hidden');
+      document.getElementById('userDisplayName').textContent = user.full_name;
+      document.getElementById('badgePlan').textContent = user.isPro ? `PRO (${user.plan.toUpperCase()})` : 'FREE TRIAL';
+      document.getElementById('trialCounterText').textContent = user.isPro
+        ? 'UNLIMITED ACCESS'
+        : `${Math.min(5, user.free_questions_used || 0)} / 5 Questions`;
+
+      if (user.isPro) {
+        document.getElementById('portalUpgradeBtn').classList.add('hidden');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('xper_token');
+      location.reload();
+    }
+
+    function openAuthModal(mode = 'register') {
+      authMode = mode;
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      document.getElementById('authModal').classList.remove('hidden');
+      updateAuthModalUI();
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === 'register' ? 'login' : 'register';
+      updateAuthModalUI();
+    }
+
+    function updateAuthModalUI() {
+      const isReg = authMode === 'register';
+      document.getElementById('authModalTitle').textContent = isReg ? 'Create Student Account' : 'Student Portal Login';
+      document.getElementById('fullNameField').classList.toggle('hidden', !isReg);
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Account & Get 5 Free Questions' : 'Log In to Portal';
+      document.getElementById('authSwitchText').textContent = isReg ? 'Already have an account?' : "Don't have an account?";
+      document.getElementById('authSwitchBtn').textContent = isReg ? 'Log In' : 'Register Free';
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('authErrorMsg');
+      errBox.classList.add('hidden');
+
+      const payload = {
+        action: authMode,
+        fullName: document.getElementById('authFullName').value,
+        email: document.getElementById('authEmail').value,
+        password: document.getElementById('authPassword').value
+      };
+
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Authentication failed');
+
+        setUserSession(data.token, data.user);
+        closeAuthModal();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function startPracticeFlow() {
+      if (!currentUser) {
+        openAuthModal('register');
+        return;
+      }
+      document.getElementById('cbtSection').scrollIntoView({ behavior: 'smooth' });
+      loadQuestions();
+    }
+
+    async function loadQuestions() {
+      if (!currentUser) {
+        openAuthModal('register');
+        return;
+      }
+
+      const subject = document.getElementById('subjectSelect').value;
+      const type = document.getElementById('examTypeSelect').value;
+      const container = document.getElementById('cbtContainer');
+      container.innerHTML = `<div class="py-12 text-center text-sm font-semibold text-slate-500">Fetching verified ${type.toUpperCase()} ${subject} questions from secure server...</div>`;
+
+      try {
+        const token = localStorage.getItem('xper_token');
+        const res = await fetch(`/api/questions?subject=${subject}&type=${type}&count=10`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (res.status === 402) {
+          container.innerHTML = `
+            <div class="bg-amber-50 border border-amber-300 rounded-2xl p-8 text-center space-y-4">
+              <h3 class="text-xl font-extrabold text-slate-900">Free 5-Question Trial Completed!</h3>
+              <p class="text-sm text-slate-700 max-w-lg mx-auto">${data.message}</p>
+              <a href="#pricing" class="inline-block bg-emerald-600 text-white font-extrabold px-6 py-3 rounded-xl text-sm">Unlock Unlimited Access (90% Discount)</a>
+            </div>
+          `;
+          return;
+        }
+
+        if (!res.ok) throw new Error(data.error || 'Error loading questions');
+
+        currentQuestions = data.questions || [];
+        selectedAnswers = {};
+        currentUser.free_questions_used = data.free_questions_used;
+        setUserSession(token, currentUser);
+        renderQuestions();
+      } catch (err) {
+        container.innerHTML = `<div class="p-6 bg-red-50 text-red-700 rounded-2xl text-sm font-semibold">${err.message}</div>`;
+      }
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('cbtContainer');
+      if (currentQuestions.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">No questions returned. Check your ALOC_API_KEY in Vercel.</div>`;
+        return;
+      }
+
+      container.innerHTML = currentQuestions.map((q, qIdx) => `
+        <div class="border border-slate-200 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>Question ${qIdx + 1} of ${currentQuestions.length}</span>
+            <span class="bg-slate-100 px-2.5 py-1 rounded-full">${q.year}</span>
+          </div>
+          <p class="font-bold text-slate-900 text-base">${q.question}</p>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            ${q.options.map((opt, oIdx) => `
+              <button onclick="selectOption(${qIdx}, ${oIdx})" id="opt-${qIdx}-${oIdx}" class="text-left border border-slate-200 hover:border-emerald-500 rounded-xl p-3 text-sm font-medium transition">
+                <strong class="mr-2">${['A', 'B', 'C', 'D'][oIdx]}.</strong> ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="explainQuestion(${qIdx})" class="text-xs font-extrabold text-emerald-700 hover:underline">✨ Explain with XperAI</button>
+            <span id="status-${qIdx}" class="text-xs font-bold"></span>
+          </div>
+        </div>
+      `).join('') + `
+        <div class="flex justify-end">
+          <button onclick="gradeExam()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-8 py-3.5 rounded-xl shadow">Submit & Grade CBT</button>
+        </div>
+      `;
+    }
+
+    function selectOption(qIdx, oIdx) {
+      selectedAnswers[qIdx] = oIdx;
+      [0, 1, 2, 3].forEach(i => {
+        const btn = document.getElementById(`opt-${qIdx}-${i}`);
+        if (btn) btn.className = i === oIdx
+          ? 'text-left border-2 border-emerald-600 bg-emerald-50 rounded-xl p-3 text-sm font-bold'
+          : 'text-left border border-slate-200 rounded-xl p-3 text-sm font-medium';
+      });
+    }
+
+    function gradeExam() {
+      let score = 0;
+      currentQuestions.forEach((q, idx) => {
+        const chosen = selectedAnswers[idx];
+        const statusEl = document.getElementById(`status-${idx}`);
+        if (chosen === q.answer) {
+          score++;
+          statusEl.textContent = '✅ Correct';
+          statusEl.className = 'text-xs font-extrabold text-emerald-600';
+        } else {
+          statusEl.textContent = `❌ Correct Answer: ${['A', 'B', 'C', 'D'][q.answer]}`;
+          statusEl.className = 'text-xs font-extrabold text-red-600';
+        }
+      });
+      alert(`CBT Graded! You scored ${score} out of ${currentQuestions.length}. Click "Explain with XperAI" on any question to see the full step-by-step solution.`);
+    }
+
+    function explainQuestion(qIdx) {
+      const q = currentQuestions[qIdx];
+      const input = document.getElementById('aiPromptInput');
+      input.value = `Explain this exam question step-by-step: "${q.question}" Options: A) ${q.options[0]}, B) ${q.options[1]}, C) ${q.options[2]}, D) ${q.options[3]}`;
+      input.scrollIntoView({ behavior: 'smooth' });
+      askAiTutor();
+    }
+
+    async function askAiTutor() {
+      if (!currentUser) {
+        openAuthModal('register');
+        return;
+      }
+      const prompt = document.getElementById('aiPromptInput').value.trim();
+      const subject = document.getElementById('subjectSelect').value;
+      const box = document.getElementById('aiReplyBox');
+      if (!prompt) return;
+
+      box.classList.remove('hidden');
+      box.textContent = 'XperAI is solving step-by-step...';
+
+      try {
+        const token = localStorage.getItem('xper_token');
+        const res = await fetch('/api/ai-tutor', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ prompt, subject })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upgrade required or AI error');
+        box.textContent = data.reply;
+      } catch (err) {
+        box.textContent = err.message;
+      }
+    }
+
+    function initiatePaystack(plan, amountNaira) {
+      if (!currentUser) {
+        openAuthModal('register');
+        return;
+      }
+      if (!paystackPublicKey) {
+        alert('PAYSTACK_PUBLIC_KEY is not configured in Vercel Environment Variables yet.');
+        return;
+      }
+
+      const handler = PaystackPop.setup({
+        key: paystackPublicKey,
+        email: currentUser.email,
+        amount: amountNaira * 100,
+        currency: 'NGN',
+        metadata: {
+          user_id: currentUser.id,
+          plan
+        },
+        callback: function(response) {
+          verifyPaymentOnServer(response.reference, plan);
+        }
+      });
+      handler.openIframe();
+    }
+
+    async function verifyPaymentOnServer(reference, plan) {
+      try {
+        const token = localStorage.getItem('xper_token');
+        const res = await fetch('/api/verify-payment', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ reference, plan })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Payment verification failed');
+
+        setUserSession(token, data.user);
+        alert('Payment Verified! Your XperCBTprep Pro account is now active across all 20 subjects.');
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
