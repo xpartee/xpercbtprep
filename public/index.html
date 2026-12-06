@@ -11,7 +11,8 @@
       tex: {
         inlineMath: [['$', '$'], ['\\(', '\\)']],
         displayMath: [['$$', '$$'], ['\\[', '\\]']],
-        processEscapes: true
+        processEscapes: true,
+        processEnvironments: true
       },
       options: {
         skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
@@ -1142,6 +1143,24 @@
         .replace(/>/g, '&gt;');
     }
 
+    function normalizeSubAndSupTags(rawText) {
+      let text = String(rawText || '');
+
+      // Normalize both raw <sup>/<sub> and HTML-escaped &lt;sup&gt;/&lt;sub&gt;
+      text = text
+        .replace(/&lt;sup\s*&gt;/gi, '<sup>')
+        .replace(/&lt;\/\s*sup\s*&gt;/gi, '</sup>')
+        .replace(/&lt;sub\s*&gt;/gi, '<sub>')
+        .replace(/&lt;\/\s*sub\s*&gt;/gi, '</sub>');
+
+      // Convert <sup>content</sup> -> ^{content} and <sub>content</sub> -> _{content}
+      text = text
+        .replace(/<sup>([\s\S]*?)<\/sup>/gi, (_, inner) => `^{${inner.trim()}}`)
+        .replace(/<sub>([\s\S]*?)<\/sub>/gi, (_, inner) => `_{${inner.trim()}}`);
+
+      return text;
+    }
+
     function convertPlainFractionsToLatex(rawText) {
       let text = String(rawText || '');
 
@@ -1167,7 +1186,8 @@
     }
 
     function formatRichMathHtml(rawText) {
-      const normalized = convertPlainFractionsToLatex(rawText);
+      const withTags = normalizeSubAndSupTags(rawText);
+      const normalized = convertPlainFractionsToLatex(withTags);
       const lines = normalized.replace(/\r\n/g, '\n').split('\n');
       const blocks = [];
       let listItems = [];
