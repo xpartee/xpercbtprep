@@ -109,7 +109,7 @@
 </head>
 <body>
 
-  <!-- Session Restoration Overlay (Prevents Logged-Out Flash on Refresh) -->
+  <!-- Session Restoration Overlay -->
   <div id="authBootOverlay" class="hidden fixed inset-0 z-50 bg-[#110F0D] text-[#F7F5F0] flex flex-col items-center justify-center gap-3 px-6">
     <span class="font-display font-extrabold text-2xl tracking-tight">XPERCBTPREP</span>
     <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#D49B35]">Restoring Candidate Session...</span>
@@ -191,7 +191,7 @@
           </h1>
 
           <p class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
-            Practice 13,800+ verified past questions across 20 subjects, from Sciences and Financial Accounting to Marketing, Animal Husbandry, and Fisheries, with instant worked solutions and a dedicated Diagram & Set Studio.
+            Practice 13,800+ verified past questions across 20 subjects with a dedicated JAMB Simulation Room, custom speed timers, tab-switch monitoring, and an interactive question tutor.
           </p>
 
           <div class="flex flex-wrap items-center gap-6 pt-2">
@@ -238,14 +238,14 @@
             <div class="flex items-center gap-8 px-4">
               <span>90% RELIEF SUBSIDY (₦2,000/MO)</span><span class="text-white/30">/</span>
               <span>INSTANT OPAY & PALMPAY ACTIVATION</span><span class="text-white/30">/</span>
-              <span>STEP-BY-STEP WORKED SOLUTIONS</span><span class="text-white/30">/</span>
+              <span>JAMB SIMULATION & SPEED TIMERS</span><span class="text-white/30">/</span>
               <span>BUILT-IN SCIENTIFIC CALCULATOR</span><span class="text-white/30">/</span>
               <span>5 FREE TRIAL QUESTIONS ON SIGNUP</span><span class="text-white/30">/</span>
             </div>
             <div class="flex items-center gap-8 px-4" aria-hidden="true">
               <span>90% RELIEF SUBSIDY (₦2,000/MO)</span><span class="text-white/30">/</span>
               <span>INSTANT OPAY & PALMPAY ACTIVATION</span><span class="text-white/30">/</span>
-              <span>STEP-BY-STEP WORKED SOLUTIONS</span><span class="text-white/30">/</span>
+              <span>JAMB SIMULATION & SPEED TIMERS</span><span class="text-white/30">/</span>
               <span>BUILT-IN SCIENTIFIC CALCULATOR</span><span class="text-white/30">/</span>
               <span>5 FREE TRIAL QUESTIONS ON SIGNUP</span><span class="text-white/30">/</span>
             </div>
@@ -286,9 +286,7 @@
           </div>
         </div>
 
-        <div id="landingSubjectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <!-- Populated dynamically with distinct colors and subject scene illustrations -->
-        </div>
+        <div id="landingSubjectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
       </div>
     </section>
 
@@ -400,13 +398,10 @@
 
         <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto">
           <button onclick="switchTab('cbt')" id="tabBtn-cbt" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold bg-white text-[#110F0D] whitespace-nowrap">
-            <span>CBT Exam Room</span>
-          </button>
-          <button onclick="switchTab('diagrams')" id="tabBtn-diagrams" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap">
-            <span>Diagram & Set Studio</span>
+            <span>Practice & JAMB Room</span>
           </button>
           <button onclick="switchTab('tutor')" id="tabBtn-tutor" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap">
-            <span>Worked Solution Desk</span>
+            <span>Question Tutor Chat</span>
           </button>
           <button onclick="switchTab('upgrade')" id="tabBtn-upgrade" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap">
             <span>90% Subsidy Upgrade</span>
@@ -434,7 +429,7 @@
         <div class="flex items-center gap-2 text-xs text-stone-500">
           <span class="font-mono">PORTAL</span>
           <span>/</span>
-          <span id="wsBreadcrumb" class="font-bold text-[#110F0D]">CBT Exam Room</span>
+          <span id="wsBreadcrumb" class="font-bold text-[#110F0D]">Practice & JAMB Room</span>
         </div>
         <div class="flex items-center gap-2.5">
           <button onclick="toggleCalculator()" class="text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-900 px-3 py-1.5 border border-stone-300">
@@ -447,9 +442,26 @@
         </div>
       </header>
 
-      <!-- TAB 1: CBT EXAM ROOM (Filtered Clean Questions) -->
+      <!-- TAB 1: PRACTICE ROOM & JAMB SIMULATION ROOM -->
       <div id="panel-cbt" class="p-4 sm:p-6 space-y-5 max-w-6xl w-full mx-auto">
-        <div class="bg-white border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Room Switcher -->
+        <div class="grid sm:grid-cols-2 gap-3">
+          <button type="button" id="roomBtn-practice" onclick="setExamRoomMode('practice')" class="p-4 text-left border-2 border-[#110F0D] bg-white transition">
+            <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0E3B2C]">RELAXED DRILL</div>
+            <div class="font-display text-base font-bold text-[#110F0D] mt-0.5">Practice Room</div>
+            <div class="text-xs text-stone-500 mt-0.5">Drill any subject or topic at your own pace with tutor help anytime.</div>
+          </button>
+
+          <button type="button" id="roomBtn-jamb" onclick="setExamRoomMode('jamb')" class="p-4 text-left border border-stone-200 bg-[#FAF9F6] hover:border-stone-400 transition">
+            <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#9A6B19]">EXAM HALL SIMULATION</div>
+            <div class="font-display text-base font-bold text-[#110F0D] mt-0.5">JAMB Simulation Room</div>
+            <div class="text-xs text-stone-500 mt-0.5">4-subject UTME combination, custom speed timer & tab-switch guard.</div>
+          </button>
+        </div>
+
+        <!-- PRACTICE ROOM CONTROLS -->
+        <div id="practiceControls" class="bg-white border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <select id="examTypeSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
               <option value="utme">JAMB (UTME)</option>
@@ -486,8 +498,16 @@
                 <option value="fisheries">Fisheries</option>
               </optgroup>
             </select>
-            <button onclick="loadQuestions()" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2 text-xs transition">
-              Load Paper
+            <select id="topicSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+              <option value="all">All Topics (Full Paper)</option>
+              <option value="Sets & Venn Diagrams">Sets & Venn Diagrams</option>
+              <option value="Geometry, Angles & Mensuration">Geometry & Mensuration</option>
+              <option value="Graphs & Coordinate Geometry">Graphs & Functions</option>
+              <option value="Mechanics, Circuits & Ray Diagrams">Mechanics, Circuits & Waves</option>
+              <option value="Chemical Bonding & Lab Apparatus">Chemical Bonding & Apparatus</option>
+            </select>
+            <button onclick="loadQuestions('practice')" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2 text-xs transition">
+              Load Practice Paper
             </button>
           </div>
           <div class="hidden sm:flex items-center gap-2 text-[11px] text-stone-500">
@@ -495,80 +515,129 @@
           </div>
         </div>
 
+        <!-- JAMB SIMULATION ROOM CONTROLS -->
+        <div id="jambControls" class="hidden bg-white border-2 border-[#110F0D] p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+            <div>
+              <span class="font-mono text-[10px] font-bold uppercase text-[#9A6B19]">STRICT JAMB CBT SIMULATION</span>
+              <h3 class="font-display text-lg font-bold text-[#110F0D]">4-Subject Combination & Speed Timer</h3>
+            </div>
+            <span class="font-mono text-[11px] bg-amber-50 border border-amber-200 text-amber-950 px-2.5 py-1">
+              Tab Guard: Max 3 Tab Switches Before Auto-Submit
+            </span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">Subject 1 (Compulsory)</label>
+              <select id="jambSub1" class="w-full bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+                <option value="english" selected>Use of English</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">Subject 2</label>
+              <select id="jambSub2" class="w-full bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+                <option value="mathematics" selected>Mathematics</option>
+                <option value="physics">Physics</option>
+                <option value="chemistry">Chemistry</option>
+                <option value="biology">Biology</option>
+                <option value="economics">Economics</option>
+                <option value="accounting">Financial Accounting</option>
+                <option value="government">Government</option>
+                <option value="literature">Literature-in-English</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">Subject 3</label>
+              <select id="jambSub3" class="w-full bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+                <option value="physics" selected>Physics</option>
+                <option value="mathematics">Mathematics</option>
+                <option value="chemistry">Chemistry</option>
+                <option value="biology">Biology</option>
+                <option value="commerce">Commerce</option>
+                <option value="economics">Economics</option>
+                <option value="crs">CRS</option>
+                <option value="irs">IRS</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">Subject 4</label>
+              <select id="jambSub4" class="w-full bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+                <option value="chemistry" selected>Chemistry</option>
+                <option value="biology">Biology</option>
+                <option value="mathematics">Mathematics</option>
+                <option value="physics">Physics</option>
+                <option value="accounting">Financial Accounting</option>
+                <option value="government">Government</option>
+                <option value="geography">Geography</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <div>
+                <label class="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">Duration (Normal = 120m)</label>
+                <select id="jambDurationSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+                  <option value="120">120 Mins (Standard JAMB Time)</option>
+                  <option value="90">90 Mins (Fast Drill)</option>
+                  <option value="60">60 Mins (Half-Time Challenge)</option>
+                  <option value="30">30 Mins (Speed Sprint)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">Questions Per Subject</label>
+                <select id="jambPerSubCount" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+                  <option value="5">5 / Subject (20 Total)</option>
+                  <option value="10" selected>10 / Subject (40 Total)</option>
+                  <option value="15">15 / Subject (60 Total)</option>
+                </select>
+              </div>
+            </div>
+
+            <button onclick="loadQuestions('jamb')" class="bg-[#0E3B2C] hover:bg-[#16523E] text-white font-bold uppercase tracking-wider px-6 py-3 text-xs transition">
+              Start JAMB Simulation
+            </button>
+          </div>
+        </div>
+
+        <!-- EXAM CONTAINER -->
         <div id="cbtContainer" class="bg-white border border-stone-200 overflow-hidden">
           <div class="p-12 sm:p-16 text-center max-w-md mx-auto space-y-4">
-            <div class="font-mono text-xs font-bold text-[#0E3B2C] bg-emerald-50 border border-emerald-200 inline-block px-3 py-1">CLEAN PAPER MODE</div>
-            <h3 class="font-display text-xl font-bold text-[#110F0D]">Select Subject & Load Paper</h3>
-            <p class="text-xs text-stone-500 leading-relaxed">Questions missing external diagrams are automatically filtered out here. Need Venn diagrams or visual figures? Open <strong>Diagram & Set Studio</strong>.</p>
-            <button onclick="loadQuestions()" class="bg-[#110F0D] text-white font-bold uppercase tracking-wider px-6 py-3 text-xs">Start First Paper</button>
+            <div class="font-mono text-xs font-bold text-[#0E3B2C] bg-emerald-50 border border-emerald-200 inline-block px-3 py-1">EXAMINATION ROOM READY</div>
+            <h3 class="font-display text-xl font-bold text-[#110F0D]">Choose Practice or JAMB Simulation</h3>
+            <p class="text-xs text-stone-500 leading-relaxed">Practice individual topics freely or switch to JAMB Simulation Room for a timed 4-subject exam with tab-switch protection.</p>
+            <button onclick="loadQuestions('practice')" class="bg-[#110F0D] text-white font-bold uppercase tracking-wider px-6 py-3 text-xs">Start Practice Paper</button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: DEDICATED DIAGRAM & SET STUDIO (Gemini SVG Diagrams) -->
-      <div id="panel-diagrams" class="hidden p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-5">
-        <div class="bg-[#110F0D] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span class="font-mono text-[11px] font-bold text-[#D49B35] uppercase">GEMINI VISUAL GENERATOR</span>
-            <h2 class="font-display text-2xl font-bold mt-1">Diagram & Set Studio</h2>
-            <p class="text-xs text-stone-300 mt-1">Practice sets, Venn diagrams, triangles, graphs, and visual exam problems with generated diagrams.</p>
-          </div>
-          <button onclick="generateDiagramQuestion()" class="bg-[#D49B35] hover:bg-[#c28b29] text-[#110F0D] font-bold uppercase tracking-wider px-5 py-3 text-xs shrink-0">
-            Generate Diagram Question
-          </button>
-        </div>
-
-        <div class="bg-white border border-stone-200 p-4 flex flex-wrap items-center gap-3">
-          <select id="diagExamSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
-            <option value="utme">JAMB (UTME)</option>
-            <option value="wassce">WAEC (WASSCE)</option>
-            <option value="neco">NECO (SSCE)</option>
-          </select>
-
-          <select id="diagSubjectSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
-            <option value="mathematics">Mathematics</option>
-            <option value="further_mathematics">Further Mathematics</option>
-            <option value="physics">Physics</option>
-            <option value="chemistry">Chemistry</option>
-            <option value="biology">Biology</option>
-            <option value="geography">Geography</option>
-          </select>
-
-          <select id="diagTopicSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
-            <option value="Sets & 2/3-Circle Venn Diagrams">Sets & Venn Diagrams</option>
-            <option value="Geometry, Angles & Mensuration">Geometry & Mensuration</option>
-            <option value="Coordinate Graphs & Curves">Graphs & Functions</option>
-            <option value="Forces, Circuits & Ray Diagrams">Physics Diagrams & Circuits</option>
-            <option value="Map Reading & Landforms">Geography Diagrams & Maps</option>
-          </select>
-        </div>
-
-        <div id="diagramStudioContainer" class="bg-white border border-stone-200 p-6 sm:p-8">
-          <div class="text-center max-w-md mx-auto py-8 space-y-3">
-            <div class="font-mono text-xs font-bold text-[#9A6B19] bg-amber-50 border border-amber-200 inline-block px-3 py-1">VISUAL SET & DIAGRAM LAB</div>
-            <h3 class="font-display text-xl font-bold text-[#110F0D]">Generate a Diagram Problem</h3>
-            <p class="text-xs text-stone-500 leading-relaxed">Pick a visual topic like <strong>Sets & Venn Diagrams</strong> and tap <strong>Generate Diagram Question</strong> to get a diagram, options, and worked solution.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: WORKED SOLUTION DESK -->
+      <!-- TAB 2: INTERACTIVE QUESTION TUTOR CHAT -->
       <div id="panel-tutor" class="hidden p-4 sm:p-6 max-w-4xl w-full mx-auto space-y-5">
         <div class="bg-white border border-stone-200 p-6 space-y-4">
-          <div class="border-b border-stone-200 pb-3">
-            <h2 class="font-display text-lg font-bold text-[#110F0D]">Worked Solution & Marking-Scheme Engine</h2>
-            <p class="text-xs text-stone-500 mt-0.5">Paste any calculation, theory question, or difficult topic across all 20 subjects.</p>
+          <div class="border-b border-stone-200 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-lg font-bold text-[#110F0D]">Interactive Question Tutor</h2>
+              <p class="text-xs text-stone-500 mt-0.5">Ask follow-up questions on any problem you don't understand until it clicks.</p>
+            </div>
+            <button type="button" onclick="clearTutorChat()" class="text-xs font-semibold text-stone-500 hover:text-stone-900 border border-stone-300 px-3 py-1">
+              Clear Chat
+            </button>
           </div>
-          <textarea id="aiPromptInput" rows="4" placeholder="Paste question here..." class="w-full bg-[#FAF9F6] border border-stone-300 p-3.5 text-sm text-stone-900 focus:outline-none focus:border-[#110F0D]"></textarea>
+
+          <div id="tutorChatHistory" class="space-y-3 max-h-96 overflow-y-auto bg-[#FAF9F6] border border-stone-200 p-4 text-xs">
+            <div class="text-stone-500">Paste a question below or tap <strong>Ask Tutor About Question</strong> inside a paper to start an interactive conversation.</div>
+          </div>
+
+          <textarea id="aiPromptInput" rows="3" placeholder="Type your question or follow-up (e.g., 'Why did we divide by 2 in step 2?')..." class="w-full bg-[#FAF9F6] border border-stone-300 p-3.5 text-sm text-stone-900 focus:outline-none focus:border-[#110F0D]"></textarea>
           <div class="flex items-center justify-between">
             <span class="font-mono text-[11px] text-stone-500">SUBJECT: <strong id="tutorSubjectLabel" class="text-stone-900 uppercase">MATHEMATICS</strong></span>
-            <button onclick="askAiTutor()" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2.5 text-xs">Solve Step-by-Step</button>
+            <button onclick="askAiTutor()" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2.5 text-xs">Send to Tutor</button>
           </div>
-          <div id="aiReplyBox" class="hidden bg-[#FAF9F6] border border-stone-200 p-5 text-sm text-stone-800 whitespace-pre-line leading-relaxed"></div>
         </div>
       </div>
 
-      <!-- TAB 4: 90% SUBSIDY UPGRADE -->
+      <!-- TAB 3: 90% SUBSIDY UPGRADE -->
       <div id="panel-upgrade" class="hidden p-4 sm:p-6 max-w-4xl w-full mx-auto space-y-5">
         <div class="bg-[#110F0D] text-white p-6">
           <span class="font-mono text-[11px] font-bold text-[#D49B35]">90% EXAM SEASON SUBSIDY APPLIED</span>
@@ -589,7 +658,7 @@
               </div>
               <ul class="text-xs text-stone-600 space-y-2 pt-3 border-t border-stone-100">
                 <li>✓ Unlimited CBT papers across all 20 subjects</li>
-                <li>✓ Unlimited worked solutions & step-by-step tutor</li>
+                <li>✓ Unlimited interactive tutor follow-ups</li>
                 <li>✓ 30 days full access</li>
               </ul>
             </div>
@@ -609,7 +678,7 @@
               <ul class="text-xs text-stone-600 space-y-2 pt-3 border-t border-stone-100">
                 <li>✓ 180 days access (WAEC + JAMB + NECO cycle)</li>
                 <li>✓ Single one-time payment, zero renewals</li>
-                <li>✓ Unlimited worked solutions across all 20 subjects</li>
+                <li>✓ Unlimited interactive tutor across all 20 subjects</li>
               </ul>
             </div>
             <button onclick="initiatePaystack('season', 5000)" class="w-full bg-[#0E3B2C] hover:bg-[#16523E] text-white font-bold uppercase tracking-wider py-3.5 text-xs">Pay ₦5,000 One-Time Pass</button>
@@ -617,7 +686,7 @@
         </div>
       </div>
 
-      <!-- TAB 5: OWNER ADMIN CONSOLE -->
+      <!-- TAB 4: OWNER ADMIN CONSOLE -->
       <div id="panel-admin" class="hidden p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -910,6 +979,7 @@
 
     let authMode = 'register';
     let currentUser = null;
+    let currentRoom = 'practice';
     let currentQuestions = [];
     let currentIndex = 0;
     let selectedAnswers = {};
@@ -917,11 +987,44 @@
     let isSubmitted = false;
     let timerInterval = null;
     let secondsRemaining = 600;
+    let tabSwitchCount = 0;
+    const MAX_TAB_SWITCHES = 3;
     let paystackPublicKey = '';
     let adminUsersCache = [];
-    let activeDiagramItem = null;
-    let diagramChosenIdx = null;
-    let diagramRevealed = false;
+    let tutorMessages = [];
+
+    function setExamRoomMode(mode) {
+      currentRoom = mode;
+      const pBtn = document.getElementById('roomBtn-practice');
+      const jBtn = document.getElementById('roomBtn-jamb');
+      const pCtrl = document.getElementById('practiceControls');
+      const jCtrl = document.getElementById('jambControls');
+
+      if (mode === 'jamb') {
+        jBtn.className = 'p-4 text-left border-2 border-[#0E3B2C] bg-white transition';
+        pBtn.className = 'p-4 text-left border border-stone-200 bg-[#FAF9F6] hover:border-stone-400 transition';
+        pCtrl.classList.add('hidden');
+        jCtrl.classList.remove('hidden');
+      } else {
+        pBtn.className = 'p-4 text-left border-2 border-[#110F0D] bg-white transition';
+        jBtn.className = 'p-4 text-left border border-stone-200 bg-[#FAF9F6] hover:border-stone-400 transition';
+        jCtrl.classList.add('hidden');
+        pCtrl.classList.remove('hidden');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return;
+      if (currentRoom === 'jamb' && currentQuestions.length > 0 && !isSubmitted) {
+        tabSwitchCount++;
+        if (tabSwitchCount >= MAX_TAB_SWITCHES) {
+          submitExam(true);
+          alert('JAMB Simulation auto-submitted after 3 tab switches.');
+        } else {
+          alert(`JAMB Simulation Tab Guard: Warning ${tabSwitchCount}/${MAX_TAB_SWITCHES}. Leaving the exam tab is monitored.`);
+        }
+      }
+    });
 
     function setBootOverlay(visible) {
       const overlay = document.getElementById('authBootOverlay');
@@ -1039,7 +1142,7 @@
     }
 
     function switchTab(tab) {
-      ['cbt', 'diagrams', 'tutor', 'upgrade', 'admin'].forEach(t => {
+      ['cbt', 'tutor', 'upgrade', 'admin'].forEach(t => {
         const panel = document.getElementById(`panel-${t}`);
         if (panel) panel.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tabBtn-${t}`);
@@ -1053,131 +1156,15 @@
         }
       });
       const titles = {
-        cbt: 'CBT Exam Room',
-        diagrams: 'Diagram & Set Studio',
-        tutor: 'Worked Solution Desk',
+        cbt: 'Practice & JAMB Room',
+        tutor: 'Question Tutor Chat',
         upgrade: '90% Subsidy Upgrade',
         admin: 'Owner Admin Console'
       };
       document.getElementById('wsBreadcrumb').textContent = titles[tab];
-      document.getElementById('tutorSubjectLabel').textContent = document.getElementById('subjectSelect').value;
+      const activeSubj = currentQuestions[currentIndex]?.subject || document.getElementById('subjectSelect').value;
+      document.getElementById('tutorSubjectLabel').textContent = activeSubj;
       if (tab === 'admin') loadAdminData();
-    }
-
-    async function generateDiagramQuestion() {
-      const type = document.getElementById('diagExamSelect').value;
-      const subject = document.getElementById('diagSubjectSelect').value;
-      const topic = document.getElementById('diagTopicSelect').value;
-      const box = document.getElementById('diagramStudioContainer');
-
-      box.innerHTML = `<div class="py-12 text-center font-mono text-xs text-stone-500">GENERATING ${topic.toUpperCase()} DIAGRAM & QUESTION...</div>`;
-
-      try {
-        const token = localStorage.getItem('xper_token');
-        const res = await fetch(
-          `/api/questions?mode=diagram&type=${encodeURIComponent(type)}&subject=${encodeURIComponent(subject)}&topic=${encodeURIComponent(topic)}&_t=${Date.now()}`,
-          {
-            cache: 'no-store',
-            headers: { 'Authorization': `Bearer ${token}` }
-          }
-        );
-
-        const data = await res.json();
-
-        if (res.status === 402) {
-          box.innerHTML = `
-            <div class="p-8 text-center max-w-md mx-auto space-y-4">
-              <span class="font-mono text-xs font-bold text-[#9A6B19] bg-amber-50 border border-amber-200 px-2.5 py-1">TRIAL QUOTA REACHED</span>
-              <h3 class="font-display text-xl font-bold text-[#110F0D]">Your 5 Free Questions Are Complete</h3>
-              <p class="text-xs text-stone-600 leading-relaxed">${data.message}</p>
-              <button onclick="switchTab('upgrade')" class="bg-[#110F0D] text-white font-bold uppercase tracking-wider px-5 py-3 text-xs">Activate 90% Discount Pass →</button>
-            </div>
-          `;
-          return;
-        }
-        if (!res.ok) throw new Error(data.error || 'Could not generate diagram question');
-
-        activeDiagramItem = data.diagramQuestion;
-        diagramChosenIdx = null;
-        diagramRevealed = false;
-
-        if (currentUser && typeof data.free_questions_used === 'number') {
-          currentUser.free_questions_used = data.free_questions_used;
-          renderWorkspaceUI(currentUser);
-        }
-
-        renderDiagramQuestionCard();
-      } catch (err) {
-        box.innerHTML = `<div class="p-8 text-center text-xs text-red-600 font-medium">${err.message}</div>`;
-      }
-    }
-
-    function selectDiagramOption(idx) {
-      if (diagramRevealed) return;
-      diagramChosenIdx = idx;
-      renderDiagramQuestionCard();
-    }
-
-    function revealDiagramSolution() {
-      diagramRevealed = true;
-      renderDiagramQuestionCard();
-    }
-
-    function renderDiagramQuestionCard() {
-      const box = document.getElementById('diagramStudioContainer');
-      const item = activeDiagramItem;
-      if (!item) return;
-
-      const solHtml = diagramRevealed
-        ? `<div class="bg-[#FAF9F6] border border-stone-200 p-4 space-y-2 text-xs text-stone-800 leading-relaxed">
-             <div class="font-mono font-bold text-[#0E3B2C] uppercase">Correct Answer: ${['A', 'B', 'C', 'D'][item.answer] || 'A'}</div>
-             <div class="whitespace-pre-line">${item.solution || 'No extra steps provided.'}</div>
-           </div>`
-        : '';
-
-      box.innerHTML = `
-        <div class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3 text-xs">
-            <span class="font-mono font-bold text-[#110F0D]">${item.year} • ${item.topic}</span>
-            <button onclick="generateDiagramQuestion()" class="font-mono font-bold text-[#9A6B19] hover:underline">↻ Next Diagram</button>
-          </div>
-
-          <div class="bg-[#FAF9F6] border border-stone-200 p-4 flex items-center justify-center overflow-x-auto">
-            <div class="w-full max-w-md flex justify-center">${item.svg}</div>
-          </div>
-
-          <p class="text-base font-medium text-[#110F0D] leading-relaxed">${item.question}</p>
-
-          <div class="space-y-2.5">
-            ${item.options.map((opt, idx) => {
-              const letter = ['A', 'B', 'C', 'D'][idx];
-              let cls = 'border border-stone-200 hover:border-stone-500 bg-white';
-              if (!diagramRevealed && diagramChosenIdx === idx) cls = 'border-2 border-[#110F0D] bg-stone-50';
-              if (diagramRevealed) {
-                if (idx === item.answer) cls = 'border-2 border-emerald-700 bg-emerald-50';
-                else if (diagramChosenIdx === idx) cls = 'border-2 border-red-600 bg-red-50';
-              }
-              return `
-                <button onclick="selectDiagramOption(${idx})" ${diagramRevealed ? 'disabled' : ''} class="w-full text-left p-3.5 flex items-start gap-3 transition ${cls}">
-                  <span class="kbd-chip ${diagramChosenIdx === idx ? '!bg-[#110F0D] !text-white !border-[#110F0D]' : ''}">${letter}</span>
-                  <span class="text-sm text-stone-900">${opt}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <button onclick="revealDiagramSolution()" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2.5 text-xs">
-              Check Answer & Worked Solution
-            </button>
-            <button onclick="generateDiagramQuestion()" class="border border-stone-300 hover:bg-stone-50 text-stone-800 font-semibold px-4 py-2.5 text-xs">
-              Generate Another Diagram →
-            </button>
-          </div>
-
-          ${solHtml}
-        </div>
-      `;
     }
 
     async function loadAdminData() {
@@ -1291,15 +1278,36 @@
       }
     }
 
-    async function loadQuestions() {
-      const subject = document.getElementById('subjectSelect').value;
-      const type = document.getElementById('examTypeSelect').value;
+    async function loadQuestions(roomMode = currentRoom) {
+      currentRoom = roomMode;
       const container = document.getElementById('cbtContainer');
-      container.innerHTML = `<div class="p-14 text-center font-mono text-xs text-stone-500">LOADING ${type.toUpperCase()} ${subject.toUpperCase()} PAPER...</div>`;
+      container.innerHTML = `<div class="p-14 text-center font-mono text-xs text-stone-500">PREPARING ${roomMode === 'jamb' ? 'JAMB 4-SUBJECT SIMULATION' : 'PRACTICE PAPER'}...</div>`;
 
       try {
         const token = localStorage.getItem('xper_token');
-        const res = await fetch(`/api/questions?mode=standard&subject=${encodeURIComponent(subject)}&type=${encodeURIComponent(type)}&count=10&_t=${Date.now()}`, {
+        let url = '';
+        let timerSeconds = 600;
+
+        if (roomMode === 'jamb') {
+          const subs = [
+            document.getElementById('jambSub1').value,
+            document.getElementById('jambSub2').value,
+            document.getElementById('jambSub3').value,
+            document.getElementById('jambSub4').value
+          ];
+          const perSub = Number(document.getElementById('jambPerSubCount').value || 10);
+          const mins = Number(document.getElementById('jambDurationSelect').value || 120);
+          timerSeconds = mins * 60;
+          url = `/api/questions?type=utme&subjects=${encodeURIComponent(subs.join(','))}&count=${perSub}&_t=${Date.now()}`;
+        } else {
+          const subject = document.getElementById('subjectSelect').value;
+          const type = document.getElementById('examTypeSelect').value;
+          const topic = document.getElementById('topicSelect').value;
+          timerSeconds = 600;
+          url = `/api/questions?subject=${encodeURIComponent(subject)}&type=${encodeURIComponent(type)}&topic=${encodeURIComponent(topic)}&count=10&_t=${Date.now()}`;
+        }
+
+        const res = await fetch(url, {
           cache: 'no-store',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -1324,11 +1332,13 @@
         selectedAnswers = {};
         flaggedQuestions = {};
         isSubmitted = false;
+        tabSwitchCount = 0;
+
         if (currentUser) {
           currentUser.free_questions_used = data.free_questions_used;
           renderWorkspaceUI(currentUser);
         }
-        startTimer(currentQuestions.length * 60);
+        startTimer(timerSeconds);
         renderWorkstation();
       } catch (err) {
         container.innerHTML = `<div class="p-8 text-center text-xs text-red-600 font-medium">${err.message}</div>`;
@@ -1347,14 +1357,14 @@
           const s = String(Math.max(0, secondsRemaining) % 60).padStart(2, '0');
           el.textContent = `${m}:${s}`;
         }
-        if (secondsRemaining <= 0) { clearInterval(timerInterval); submitExam(); }
+        if (secondsRemaining <= 0) { clearInterval(timerInterval); submitExam(false); }
       }, 1000);
     }
 
     function renderWorkstation() {
       const container = document.getElementById('cbtContainer');
       if (!currentQuestions.length) {
-        container.innerHTML = `<div class="p-10 text-center text-xs text-stone-500">No clean questions returned. Try another subject or check Diagram & Set Studio.</div>`;
+        container.innerHTML = `<div class="p-10 text-center text-xs text-stone-500">No questions returned. Check API keys in Vercel Environment Variables.</div>`;
         return;
       }
       const q = currentQuestions[currentIndex];
@@ -1363,22 +1373,36 @@
       const s = String(secondsRemaining % 60).padStart(2, '0');
 
       const visualHtml = q.svg
-        ? `<div class="bg-[#FAF9F6] border border-stone-200 p-3 flex justify-center overflow-x-auto">${q.svg}</div>`
+        ? `<div class="bg-[#FAF9F6] border border-stone-200 p-4 flex justify-center overflow-x-auto">
+             <div class="w-full max-w-md flex justify-center">${q.svg}</div>
+           </div>`
         : q.image
-          ? `<div class="bg-[#FAF9F6] border border-stone-200 p-3 flex justify-center">
+          ? `<div class="bg-[#FAF9F6] border border-stone-200 p-4 flex justify-center">
                <img src="${q.image}" alt="Question diagram" onerror="this.parentElement.remove()" class="max-h-64 w-auto object-contain" />
              </div>`
           : '';
+
+      const subjBadge = q.subject
+        ? `<span class="font-mono text-[10px] font-bold uppercase bg-stone-200 text-stone-800 px-2 py-0.5">${q.subject.replace(/_/g, ' ')}</span>`
+        : '';
+
+      const roomBadge = currentRoom === 'jamb'
+        ? `<span class="font-mono text-[10px] font-bold uppercase bg-emerald-100 text-emerald-900 px-2 py-0.5">JAMB SIM • TAB SWITCHES: ${tabSwitchCount}/${MAX_TAB_SWITCHES}</span>`
+        : `<span class="font-mono text-[10px] font-bold uppercase bg-stone-100 text-stone-600 px-2 py-0.5">PRACTICE ROOM</span>`;
 
       let resultStrip = '';
       if (isSubmitted) {
         let score = 0;
         currentQuestions.forEach((item, i) => { if (selectedAnswers[i] === item.answer) score++; });
         const pct = Math.round((score / currentQuestions.length) * 100);
+        const jambEst = Math.round((score / currentQuestions.length) * 400);
         resultStrip = `
           <div class="bg-[#110F0D] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span><strong>SESSION GRADED:</strong> Score <span class="font-mono font-bold text-[#D49B35]">${score}/${currentQuestions.length} (${pct}%)</span></span>
-            <button onclick="loadQuestions()" class="bg-white text-[#110F0D] font-bold px-3 py-1">Load New Paper</button>
+            <span>
+              <strong>GRADED:</strong> <span class="font-mono font-bold text-[#D49B35]">${score}/${currentQuestions.length} (${pct}%)</span>
+              ${currentRoom === 'jamb' ? ` • <span class="font-mono text-emerald-400">Est. UTME Score: ${jambEst}/400</span>` : ''}
+            </span>
+            <button onclick="loadQuestions(currentRoom)" class="bg-white text-[#110F0D] font-bold px-3 py-1">New Session</button>
           </div>
         `;
       }
@@ -1386,14 +1410,15 @@
       container.innerHTML = `
         ${resultStrip}
         <div class="bg-[#FAF9F6] border-b border-stone-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="font-mono font-bold text-[#110F0D]">Q${currentIndex + 1} / ${currentQuestions.length}</span>
-            <span class="text-stone-300">|</span>
+            ${subjBadge}
+            ${roomBadge}
             <span class="font-mono text-stone-500">${q.year}</span>
           </div>
           <div class="flex items-center gap-3">
             <span class="font-mono font-bold bg-white border border-stone-300 px-2.5 py-1 text-stone-900">⏱ <span id="cbtTimer">${m}:${s}</span></span>
-            ${!isSubmitted ? `<button onclick="submitExam()" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-4 py-1.5">Submit Paper</button>` : ''}
+            ${!isSubmitted ? `<button onclick="submitExam(false)" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-4 py-1.5">Submit Paper</button>` : ''}
           </div>
         </div>
         <div class="grid lg:grid-cols-12">
@@ -1425,7 +1450,7 @@
                   ${flaggedQuestions[currentIndex] ? 'Flagged' : 'Flag'}
                 </button>
               </div>
-              <button onclick="explainCurrent()" class="text-xs font-bold text-[#0E3B2C] underline">Open Worked Solution →</button>
+              <button onclick="explainCurrent()" class="text-xs font-bold text-[#0E3B2C] underline">Ask Tutor About Question →</button>
             </div>
           </div>
           <div class="lg:col-span-4 p-5 bg-[#FAF9F6] space-y-4">
@@ -1475,33 +1500,69 @@
       }
     });
 
+    function renderTutorChat() {
+      const box = document.getElementById('tutorChatHistory');
+      if (!box) return;
+      if (!tutorMessages.length) {
+        box.innerHTML = `<div class="text-stone-500">Paste a question below or tap <strong>Ask Tutor About Question</strong> inside a paper to start an interactive conversation.</div>`;
+        return;
+      }
+      box.innerHTML = tutorMessages.map(m => `
+        <div class="p-3 border ${m.role === 'user' ? 'bg-white border-stone-300 text-[#110F0D]' : 'bg-emerald-50/70 border-emerald-200 text-stone-900'} space-y-1">
+          <div class="font-mono text-[10px] font-bold uppercase ${m.role === 'user' ? 'text-stone-500' : 'text-[#0E3B2C]'}">${m.role === 'user' ? 'Candidate' : 'Tutor'}</div>
+          <div class="whitespace-pre-line leading-relaxed">${m.text}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearTutorChat() {
+      tutorMessages = [];
+      renderTutorChat();
+    }
+
     function explainCurrent() {
       const q = currentQuestions[currentIndex];
-      document.getElementById('aiPromptInput').value = `Solve step-by-step:\n${q.question}\nA) ${q.options[0]}  B) ${q.options[1]}  C) ${q.options[2]}  D) ${q.options[3]}`;
+      if (!q) return;
+      const contextPrompt = `Explain this question step-by-step and tell me which option is correct:\n${q.question}\nA) ${q.options[0]}  B) ${q.options[1]}  C) ${q.options[2]}  D) ${q.options[3]}`;
+      document.getElementById('aiPromptInput').value = contextPrompt;
       switchTab('tutor');
       askAiTutor();
     }
 
     async function askAiTutor() {
-      const prompt = document.getElementById('aiPromptInput').value.trim();
-      const subject = document.getElementById('subjectSelect').value;
-      const box = document.getElementById('aiReplyBox');
+      const inputEl = document.getElementById('aiPromptInput');
+      const prompt = inputEl.value.trim();
+      const subject = currentQuestions[currentIndex]?.subject || document.getElementById('subjectSelect').value;
       if (!prompt) return;
-      box.classList.remove('hidden');
-      box.textContent = 'Computing step-by-step solution...';
+
+      tutorMessages.push({ role: 'user', text: prompt });
+      inputEl.value = '';
+      renderTutorChat();
+
+      const pendingIdx = tutorMessages.length;
+      tutorMessages.push({ role: 'assistant', text: 'Thinking through the steps...' });
+      renderTutorChat();
+
       try {
         const token = localStorage.getItem('xper_token');
+        const transcript = tutorMessages
+          .slice(0, pendingIdx)
+          .map(m => `${m.role === 'user' ? 'Student' : 'Tutor'}: ${m.text}`)
+          .join('\n\n');
+
         const res = await fetch('/api/ai-tutor', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({ prompt, subject })
+          body: JSON.stringify({ prompt: transcript, subject })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Upgrade required or tutor unavailable');
-        box.textContent = data.reply;
+        tutorMessages[pendingIdx] = { role: 'assistant', text: data.reply };
       } catch (err) {
-        box.textContent = err.message;
+        tutorMessages[pendingIdx] = { role: 'assistant', text: err.message };
       }
+      renderTutorChat();
     }
 
     function initiatePaystack(plan, amountNaira) {
