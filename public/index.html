@@ -15,6 +15,9 @@
       },
       options: {
         skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: {
+        typeset: false
       }
     };
   </script>
@@ -117,6 +120,13 @@
       border: 1px solid #D6D3CD;
       background: #F8F7F4;
       color: #292524;
+      flex-shrink: 0;
+    }
+
+    mjx-container[jax="CHTML"][display="true"] {
+      margin: 0.65rem 0 !important;
+      overflow-x: auto;
+      max-width: 100%;
     }
   </style>
 </head>
@@ -439,12 +449,12 @@
 
     <div class="flex-1 flex flex-col min-w-0">
       <header class="h-14 bg-white border-b border-stone-200 px-4 sm:px-6 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-xs text-stone-500">
-          <span class="font-mono">PORTAL</span>
-          <span>/</span>
-          <span id="wsBreadcrumb" class="font-bold text-[#110F0D]">Practice & JAMB Room</span>
+        <div class="flex items-center gap-2 text-xs text-stone-500 min-w-0">
+          <span class="font-mono shrink-0">PORTAL</span>
+          <span class="shrink-0">/</span>
+          <span id="wsBreadcrumb" class="font-bold text-[#110F0D] truncate">Practice & JAMB Room</span>
         </div>
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <button onclick="toggleCalculator()" class="text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-900 px-3 py-1.5 border border-stone-300">
             ∑ Sci Calc
           </button>
@@ -638,14 +648,14 @@
             </button>
           </div>
 
-          <div id="tutorChatHistory" class="space-y-3 max-h-96 overflow-y-auto bg-[#FAF9F6] border border-stone-200 p-4 text-xs">
+          <div id="tutorChatHistory" class="space-y-3 max-h-[28rem] overflow-y-auto bg-[#FAF9F6] border border-stone-200 p-4 text-xs">
             <div class="text-stone-500">Paste a question below or tap <strong>Ask Tutor About Question</strong> inside a paper to start an interactive conversation.</div>
           </div>
 
           <textarea id="aiPromptInput" rows="3" placeholder="Type your question or follow-up (e.g., 'Why did we divide by 2 in step 2?')..." class="w-full bg-[#FAF9F6] border border-stone-300 p-3.5 text-sm text-stone-900 focus:outline-none focus:border-[#110F0D]"></textarea>
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-3">
             <span class="font-mono text-[11px] text-stone-500">SUBJECT: <strong id="tutorSubjectLabel" class="text-stone-900 uppercase">MATHEMATICS</strong></span>
-            <button onclick="askAiTutor()" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2.5 text-xs">Send to Tutor</button>
+            <button id="sendTutorBtn" onclick="askAiTutor()" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2.5 text-xs">Send to Tutor</button>
           </div>
         </div>
       </div>
@@ -952,6 +962,24 @@
         .replace(/>/g, '&gt;');
     }
 
+    function convertPlainFractionsToLatex(rawText) {
+      let text = String(rawText || '');
+
+      // Convert (...)/(...) into $$\frac{...}{...}$$ when not already wrapped in $...$
+      text = text.replace(
+        /(?<!\$)\(([^()\n]+)\)\s*\/\s*\(([^()\n]+)\)(?!\$)/g,
+        (_, num, den) => `$$\\frac{${num.trim()}}{${den.trim()}}$$`
+      );
+
+      // Convert simple standalone number/number fractions (e.g., 3/4) into $\frac{3}{4}$
+      text = text.replace(
+        /(?<![\w$.\\/])(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)(?![\w$.\\/])/g,
+        (_, num, den) => `$\\frac{${num}}{${den}}$`
+      );
+
+      return text;
+    }
+
     function formatInlineMarkdown(text) {
       return text
         .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
@@ -959,7 +987,8 @@
     }
 
     function formatRichMathHtml(rawText) {
-      const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+      const normalized = convertPlainFractionsToLatex(rawText);
+      const lines = normalized.replace(/\r\n/g, '\n').split('\n');
       const blocks = [];
       let listItems = [];
 
@@ -999,11 +1028,18 @@
       return blocks.join('');
     }
 
+    let mathTypesetQueue = Promise.resolve();
+
     function typesetMath(targetEl) {
-      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+      if (!window.MathJax || typeof window.MathJax.typesetPromise !== 'function') return;
+      const run = async () => {
+        if (window.MathJax.startup && window.MathJax.startup.promise) {
+          await window.MathJax.startup.promise.catch(() => {});
+        }
         const targets = targetEl ? [targetEl] : undefined;
-        window.MathJax.typesetPromise(targets).catch(() => {});
-      }
+        await window.MathJax.typesetPromise(targets).catch(() => {});
+      };
+      mathTypesetQueue = mathTypesetQueue.then(run, run);
     }
 
     function renderLandingSubjects(streamFilter = 'all') {
@@ -1066,6 +1102,7 @@
     let paystackPublicKey = '';
     let adminUsersCache = [];
     let tutorMessages = [];
+    let tutorBusy = false;
 
     function setExamRoomMode(mode) {
       currentRoom = mode;
@@ -1282,8 +1319,8 @@
         return `
           <tr>
             <td class="p-3.5">
-              <div class="font-bold text-stone-900">${u.full_name}</div>
-              <div class="text-stone-500">${u.email}</div>
+              <div class="font-bold text-stone-900">${escapeHtmlText(u.full_name)}</div>
+              <div class="text-stone-500">${escapeHtmlText(u.email)}</div>
             </td>
             <td class="p-3.5">
               <span class="font-mono text-[10px] font-bold px-2 py-0.5 ${isPro ? 'bg-emerald-100 text-emerald-900' : 'bg-stone-100 text-stone-600'}">
@@ -1395,7 +1432,7 @@
             <div class="p-10 text-center max-w-md mx-auto space-y-4">
               <span class="font-mono text-xs font-bold text-[#9A6B19] bg-amber-50 border border-amber-200 px-2.5 py-1">TRIAL QUOTA REACHED</span>
               <h3 class="font-display text-xl font-bold text-[#110F0D]">Your 5 Free Questions Are Complete</h3>
-              <p class="text-xs text-stone-600 leading-relaxed">${data.message}</p>
+              <p class="text-xs text-stone-600 leading-relaxed">${escapeHtmlText(data.message)}</p>
               <button onclick="switchTab('upgrade')" class="bg-[#110F0D] text-white font-bold uppercase tracking-wider px-5 py-3 text-xs">Activate 90% Discount Pass →</button>
             </div>
           `;
@@ -1417,7 +1454,7 @@
         startTimer(timerSeconds);
         renderWorkstation();
       } catch (err) {
-        container.innerHTML = `<div class="p-8 text-center text-xs text-red-600 font-medium">${err.message}</div>`;
+        container.innerHTML = `<div class="p-8 text-center text-xs text-red-600 font-medium">${escapeHtmlText(err.message)}</div>`;
       }
     }
 
@@ -1433,7 +1470,7 @@
           const s = String(Math.max(0, secondsRemaining) % 60).padStart(2, '0');
           el.textContent = `${m}:${s}`;
         }
-        if (secondsRemaining <= 0) { clearInterval(timerInterval); submitExam(false); }
+        if (secondsRemaining <= 0) { clearInterval(timerInterval); submitExam(true); }
       }, 1000);
     }
 
@@ -1445,8 +1482,8 @@
       }
       const q = currentQuestions[currentIndex];
       const chosen = selectedAnswers[currentIndex];
-      const m = String(Math.floor(secondsRemaining / 60)).padStart(2, '0');
-      const s = String(secondsRemaining % 60).padStart(2, '0');
+      const m = String(Math.floor(Math.max(0, secondsRemaining) / 60)).padStart(2, '0');
+      const s = String(Math.max(0, secondsRemaining) % 60).padStart(2, '0');
 
       const visualHtml = q.svg
         ? `<div class="bg-[#FAF9F6] border border-stone-200 p-4 flex justify-center overflow-x-auto">
@@ -1459,7 +1496,7 @@
           : '';
 
       const subjBadge = q.subject
-        ? `<span class="font-mono text-[10px] font-bold uppercase bg-stone-200 text-stone-800 px-2 py-0.5">${q.subject.replace(/_/g, ' ')}</span>`
+        ? `<span class="font-mono text-[10px] font-bold uppercase bg-stone-200 text-stone-800 px-2 py-0.5">${escapeHtmlText(q.subject.replace(/_/g, ' '))}</span>`
         : '';
 
       const roomBadge = currentRoom === 'jamb'
@@ -1486,7 +1523,7 @@
       const solutionBoxHtml = isSubmitted && q.solution
         ? `<div class="bg-emerald-50/70 border border-emerald-200 p-4 text-xs text-stone-900 space-y-1">
              <div class="font-mono text-[10px] font-bold uppercase text-[#0E3B2C]">Worked Solution</div>
-             <div>${formatRichMathHtml(q.solution)}</div>
+             <div class="min-w-0 break-words">${formatRichMathHtml(q.solution)}</div>
            </div>`
         : '';
 
@@ -1505,9 +1542,9 @@
           </div>
         </div>
         <div class="grid lg:grid-cols-12">
-          <div class="lg:col-span-8 p-6 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200">
+          <div class="lg:col-span-8 p-6 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200 min-w-0">
             ${visualHtml}
-            <div class="text-base font-medium text-[#110F0D] leading-relaxed">${formatRichMathHtml(q.question)}</div>
+            <div class="text-base font-medium text-[#110F0D] leading-relaxed min-w-0 break-words">${formatRichMathHtml(q.question)}</div>
             <div class="space-y-2.5">
               ${q.options.map((opt, idx) => {
                 const letter = ['A', 'B', 'C', 'D'][idx];
@@ -1520,7 +1557,7 @@
                 return `
                   <button onclick="selectOption(${idx})" ${isSubmitted ? 'disabled' : ''} class="w-full text-left p-3.5 flex items-start gap-3 transition ${boxCls}">
                     <span class="kbd-chip ${chosen === idx ? '!bg-[#110F0D] !text-white !border-[#110F0D]' : ''}">${letter}</span>
-                    <span class="text-sm text-stone-900">${formatInlineMarkdown(escapeHtmlText(opt))}</span>
+                    <span class="text-sm text-stone-900 min-w-0 break-words">${formatRichMathHtml(opt)}</span>
                   </button>
                 `;
               }).join('')}
@@ -1600,7 +1637,7 @@
         return `
           <div class="p-3.5 border ${m.role === 'user' ? 'bg-white border-stone-300 text-[#110F0D]' : 'bg-emerald-50/70 border-emerald-200 text-stone-900'} space-y-1">
             <div class="font-mono text-[10px] font-bold uppercase ${m.role === 'user' ? 'text-stone-500' : 'text-[#0E3B2C]'}">${m.role === 'user' ? 'Candidate' : 'Tutor'}</div>
-            <div class="tutor-message-body">${bodyHtml}</div>
+            <div class="tutor-message-body min-w-0 break-words">${bodyHtml}</div>
           </div>
         `;
       }).join('');
@@ -1609,6 +1646,7 @@
     }
 
     function clearTutorChat() {
+      if (tutorBusy) return;
       tutorMessages = [];
       renderTutorChat();
     }
@@ -1623,17 +1661,25 @@
     }
 
     async function askAiTutor() {
+      if (tutorBusy) return;
       const inputEl = document.getElementById('aiPromptInput');
+      const sendBtn = document.getElementById('sendTutorBtn');
       const prompt = inputEl.value.trim();
       const subject = currentQuestions[currentIndex]?.subject || document.getElementById('subjectSelect').value;
       if (!prompt) return;
+
+      tutorBusy = true;
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Tutor Working...';
+      }
 
       tutorMessages.push({ role: 'user', text: prompt });
       inputEl.value = '';
       renderTutorChat();
 
       const pendingIdx = tutorMessages.length;
-      tutorMessages.push({ role: 'assistant', text: 'Thinking through the steps...' });
+      tutorMessages.push({ role: 'assistant', text: 'Working through the steps...' });
       renderTutorChat();
 
       try {
@@ -1653,6 +1699,12 @@
         tutorMessages[pendingIdx] = { role: 'assistant', text: data.reply };
       } catch (err) {
         tutorMessages[pendingIdx] = { role: 'assistant', text: err.message };
+      } finally {
+        tutorBusy = false;
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send to Tutor';
+        }
       }
       renderTutorChat();
     }
