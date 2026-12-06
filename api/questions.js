@@ -76,7 +76,7 @@ const EXAM_TYPE_MAP = {
   postutme: 'post_utme'
 };
 
-const NEEDS_DIAGRAM_REGEX = /\b(diagram|venn|figure|graph|chart|drawing|sketch|illustration|table below|table above|map above|map below|circuit above|circuit below)\b/i;
+const NEEDS_DIAGRAM_REGEX = /\b(diagram|venn|figure|graph|chart|drawing|sketch|illustration|illustrate|illustrated|illustrates|depict|depicted|depicts|shown|table below|table above|map above|map below|circuit above|circuit below)\b/i;
 
 function shuffleArray(list) {
   const arr = [...list];
@@ -186,7 +186,7 @@ async function enrichMissingDiagramsWithGemini(questions, subject, rawExamType) 
   const missingIndices = questions
     .map((q, idx) => (!q.image && !q.svg && NEEDS_DIAGRAM_REGEX.test(q.question) ? idx : -1))
     .filter(idx => idx !== -1)
-    .slice(0, 3);
+    .slice(0, 6);
 
   if (!missingIndices.length) return questions;
 
@@ -194,11 +194,12 @@ async function enrichMissingDiagramsWithGemini(questions, subject, rawExamType) 
     index: idx,
     subject: questions[idx].subject || subject,
     question: questions[idx].question,
-    options: questions[idx].options
+    options: questions[idx].options,
+    correctAnswer: questions[idx].options[questions[idx].answer] || ''
   }));
 
-  const prompt = `You are preparing a Nigerian ${rawExamType.toUpperCase()} ${subject} exam paper.
-For each item below, generate a clean, accurate inline <svg viewBox="0 0 360 200" width="100%" height="200" xmlns="http://www.w3.org/2000/svg">...</svg> diagram with clear labels/values so the question is completely clear and solvable.
+  const prompt = `You are a strict Nigerian ${rawExamType.toUpperCase()} exam diagram illustrator.
+For each item below, draw an accurate, clear, well-labeled inline <svg viewBox="0 0 420 220" width="100%" height="220" xmlns="http://www.w3.org/2000/svg">...</svg> diagram that genuinely matches the question, subject, and answer without overlapping text or messy shapes.
 Return ONLY a valid JSON array (no markdown) with objects containing: "index" (number) and "svg" (string).
 Items: ${JSON.stringify(itemsForDiagram)}`;
 
@@ -234,8 +235,8 @@ async function generateTopicPaperWithGemini(subject, topic, rawExamType, count) 
   if (!process.env.GEMINI_API_KEY) return [];
 
   const seed = Math.floor(Math.random() * 100000);
-  const prompt = `Generate ${count} authentic Nigerian ${rawExamType.toUpperCase()} multiple-choice questions on "${subject}" focused on "${topic}" (seed ${seed}).
-For any question that involves a Venn diagram, set, geometric figure, graph, or physics circuit/ray/force diagram, include a clear inline <svg viewBox="0 0 360 200" width="100%" height="200" xmlns="http://www.w3.org/2000/svg">...</svg> in "svg" with all labels clearly shown. For non-diagram questions, set "svg" to "".
+  const prompt = `Generate ${count} authentic, accurate Nigerian ${rawExamType.toUpperCase()} multiple-choice questions on "${subject}" focused on "${topic}" (seed ${seed}).
+For any question that involves a Venn diagram, set, geometric figure, graph, or physics/biology/chemistry diagram, include a clean, accurate inline <svg viewBox="0 0 420 220" width="100%" height="220" xmlns="http://www.w3.org/2000/svg">...</svg> in "svg" with clear labels and no overlapping text. For non-diagram questions, set "svg" to "".
 Return ONLY a valid JSON array (no markdown) where each item has:
 - "year_label": "${rawExamType.toUpperCase()} Past Q"
 - "question": string
