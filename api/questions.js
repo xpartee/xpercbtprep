@@ -113,6 +113,25 @@ function parseJsonArray(rawText) {
   }
 }
 
+async function callGemini(prompt, apiKey) {
+  const gemRes = await fetch(
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }]
+      })
+    }
+  );
+  if (!gemRes.ok) return '';
+  const gemData = await gemRes.json().catch(() => ({}));
+  return gemData?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+}
+
 async function fetchAlocQuestions(alocSubject, stationExamType, limit = 15) {
   const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 15);
   const params = new URLSearchParams({
@@ -180,8 +199,8 @@ function mapRawItems(rawList, subject, rawExamType) {
     .filter(q => q.question && Array.isArray(q.options) && q.options.length >= 4);
 }
 
-async function enrichMissingDiagramsWithGemini(questions, subject, rawExamType) {
-  if (!process.env.GEMINI_API_KEY) return questions;
+async function enrichMissingDiagramsWithGemini(questions, subject, rawExamType, apiKey) {
+  if (!apiKey) return questions;
 
   const missingIndices = questions
     .map((q, idx) => (!q.image && !q.svg && NEEDS_DIAGRAM_REGEX.test(q.question) ? idx : -1))
@@ -204,18 +223,8 @@ Return ONLY a valid JSON array (no markdown) with objects containing: "index" (n
 Items: ${JSON.stringify(itemsForDiagram)}`;
 
   try {
-    const gemRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY.trim())}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      }
-    );
-    if (!gemRes.ok) return questions;
-    const gemData = await gemRes.json().catch(() => ({}));
-    const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-    const parsed = parseJsonArray(rawText);
+    const rawText = await callGemini(prompt, apiKey);
+    const parsed = parseJsonArray(rawText || '[]');
 
     const updated = [...questions];
     for (const entry of parsed) {
@@ -231,11 +240,12 @@ Items: ${JSON.stringify(itemsForDiagram)}`;
   }
 }
 
-async function generateTopicPaperWithGemini(subject, topic, rawExamType, count) {
-  if (!process.env.GEMINI_API_KEY) return [];
+async function generateTopicPaperWithGemini(subject, topic, rawExamType, count, apiKey) {
+  if (!apiKey) return [];
 
   const seed = Math.floor(Math.random() * 100000);
   const prompt = `Generate ${count} authentic, accurate Nigerian ${rawExamType.toUpperCase()} multiple-choice questions on "${subject}" focused on "${topic}" (seed ${seed}).
+Use clean LaTeX ($...$ for inline, $$...$$ for display) for any mathematical expressions, fractions, powers, or equations.
 For any question that involves a Venn diagram, set, geometric figure, graph, or physics/biology/chemistry diagram, include a clean, accurate inline <svg viewBox="0 0 420 220" width="100%" height="220" xmlns="http://www.w3.org/2000/svg">...</svg> in "svg" with clear labels and no overlapping text. For non-diagram questions, set "svg" to "".
 Return ONLY a valid JSON array (no markdown) where each item has:
 - "year_label": "${rawExamType.toUpperCase()} Past Q"
@@ -245,26 +255,16 @@ Return ONLY a valid JSON array (no markdown) where each item has:
 - "answer": integer 0-3
 - "solution": string`;
 
-  const gemRes = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY.trim())}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    }
-  );
-  if (!gemRes.ok) return [];
-  const gemData = await gemRes.json().catch(() => ({}));
-  const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-  return mapRawItems(parseJsonArray(rawText), subject, rawExamType);
+  const rawText = await callGemini(prompt, apiKey);
+  return mapRawItems(parseJsonArray(rawText || '[]'), subject, rawExamType);
 }
 
-async function fetchSingleSubjectBatch(subject, topic, rawExamType, stationExamType, count) {
+async function fetchSingleSubjectBatch(subject, topic, rawExamType, stationExamType, count, apiKey) {
   let list = [];
   const isSpecificVisualTopic = topic && topic.toLowerCase() !== 'all';
 
-  if (isSpecificVisualTopic && process.env.GEMINI_API_KEY) {
-    const topicQs = await generateTopicPaperWithGemini(subject, topic, rawExamType, count);
+  if (isSpecificVisualTopic && apiKey) {
+    const topicQs = await generateTopicPaperWithGemini(subject, topic, rawExamType, count, apiKey);
     list = [...list, ...shuffleArray(topicQs).slice(0, count)];
   }
 
@@ -285,9 +285,9 @@ async function fetchSingleSubjectBatch(subject, topic, rawExamType, stationExamT
     }
   }
 
-  if (list.length < count && process.env.GEMINI_API_KEY) {
+  if (list.length < count && apiKey) {
     const needed = count - list.length;
-    const extra = await generateTopicPaperWithGemini(subject, 'Mixed Exam Topics', rawExamType, needed);
+    const extra = await generateTopicPaperWithGemini(subject, 'Mixed Exam Topics', rawExamType, needed, apiKey);
     list = [...list, ...extra.slice(0, needed)];
   }
 
@@ -314,6 +314,7 @@ module.exports = async (req, res) => {
       return res.status(401).json({ error: 'Please create a free account or log in to practice.' });
     }
 
+    const geminiApiKey = String(process.env.GEMINI_API_KEY || '').trim();
     const query = req.query || {};
     const subject = String(query.subject || 'mathematics').toLowerCase().trim();
     const subjectsParam = String(query.subjects || '').trim();
@@ -351,15 +352,15 @@ module.exports = async (req, res) => {
         const take = perSubject + (remainder > 0 ? 1 : 0);
         if (remainder > 0) remainder--;
         if (take <= 0) continue;
-        const batch = await fetchSingleSubjectBatch(subj, topic, rawExamType, stationExamType, take);
+        const batch = await fetchSingleSubjectBatch(subj, topic, rawExamType, stationExamType, take, geminiApiKey);
         questions = [...questions, ...batch];
       }
     } else {
-      questions = await fetchSingleSubjectBatch(subjectList[0], topic, rawExamType, stationExamType, allowedCount);
+      questions = await fetchSingleSubjectBatch(subjectList[0], topic, rawExamType, stationExamType, allowedCount, geminiApiKey);
     }
 
     if (questions.length > 0) {
-      questions = await enrichMissingDiagramsWithGemini(questions, subjectList[0], rawExamType);
+      questions = await enrichMissingDiagramsWithGemini(questions, subjectList[0], rawExamType, geminiApiKey);
     }
 
     if (questions.length === 0) {
