@@ -491,7 +491,7 @@
               <option value="wassce">WAEC (WASSCE)</option>
               <option value="neco">NECO (SSCE)</option>
             </select>
-            <select id="subjectSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+            <select id="subjectSelect" onchange="populateTopicsForSubject(this.value)" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
               <optgroup label="Sciences & Mathematics">
                 <option value="mathematics">Mathematics</option>
                 <option value="english">Use of English</option>
@@ -521,13 +521,8 @@
                 <option value="fisheries">Fisheries</option>
               </optgroup>
             </select>
-            <select id="topicSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+            <select id="topicSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900 max-w-full sm:max-w-xs">
               <option value="all">All Topics (Full Paper)</option>
-              <option value="Sets & Venn Diagrams">Sets & Venn Diagrams</option>
-              <option value="Geometry, Angles & Mensuration">Geometry & Mensuration</option>
-              <option value="Graphs & Coordinate Geometry">Graphs & Functions</option>
-              <option value="Mechanics, Circuits & Ray Diagrams">Mechanics, Circuits & Waves</option>
-              <option value="Chemical Bonding & Lab Apparatus">Chemical Bonding & Apparatus</option>
             </select>
             <button onclick="loadQuestions('practice')" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2 text-xs transition">
               Load Practice Paper
@@ -953,7 +948,192 @@
       { code: 'FSH', name: 'Fisheries', stream: 'trade', tag: 'AQUACULTURE & PONDS', bg: '#0D2C4A', accent: '#38BDF8', scene: 'fish' }
     ];
 
+    const SUBJECT_TOPICS = {
+      mathematics: [
+        'Number Bases, Indices & Logarithms',
+        'Fractions, Ratios, Percentages & Proportion',
+        'Sets & Venn Diagrams',
+        'Algebraic Equations, Inequalities & Variation',
+        'Geometry, Angles, Polygons & Circle Theorems',
+        'Mensuration (Areas & Volumes)',
+        'Trigonometry & Bearings',
+        'Coordinate Geometry & Linear Graphs',
+        'Statistics (Mean, Median, Mode & Dispersion)',
+        'Probability'
+      ],
+      english: [
+        'Comprehension & Summary',
+        'Lexis & Structure (Idioms, Collocations & Usage)',
+        'Sentence Completion & Concord',
+        'Oral English (Vowels, Consonants, Stress & Rhyme)',
+        'Antonyms & Synonyms in Context'
+      ],
+      physics: [
+        'Measurement, Units & Vectors',
+        'Motion, Force, Momentum & Circular Motion',
+        'Work, Energy, Power & Simple Machines',
+        'Properties of Matter, Elasticity & Pressure',
+        'Temperature, Heat Transfer & Gas Laws',
+        'Waves, Sound & Light (Reflection, Refraction & Lenses)',
+        'Current Electricity, Circuits & Electromagnetism',
+        'Radioactivity & Modern Physics'
+      ],
+      chemistry: [
+        'Separation Techniques & Particulate Nature of Matter',
+        'Atomic Structure, Periodicity & Chemical Bonding',
+        'Stoichiometry, Mole Concept & Gas Laws',
+        'States of Matter & Energetics',
+        'Chemical Kinetics, Equilibrium & Redox Reactions',
+        'Acids, Bases, Salts & Electrolysis',
+        'Water, Air & Non-Metals',
+        'Metals & Organic Chemistry'
+      ],
+      biology: [
+        'Cell Structure, Organization & Division',
+        'Classification of Living Organisms',
+        'Nutrition, Transport & Respiration in Plants and Animals',
+        'Excretion, Homeostasis & Coordination',
+        'Reproduction, Growth & Development',
+        'Genetics, Variation & Evolution',
+        'Ecology, Habitats & Conservation'
+      ],
+      further_mathematics: [
+        'Surds, Indices, Logarithms & Polynomials',
+        'Matrices, Determinants & Linear Transformations',
+        'Vectors & Mechanics (Statics & Dynamics)',
+        'Permutations, Combinations & Probability',
+        'Trigonometric Identities & Equations',
+        'Differential Calculus & Applications',
+        'Integral Calculus & Area Under Curves',
+        'Coordinate Geometry & Conic Sections'
+      ],
+      agric: [
+        'Agricultural Ecology & Land Tenure',
+        'Soil Science, Fertility & Conservation',
+        'Crop Production, Pests & Diseases',
+        'Animal Husbandry, Health & Pasture',
+        'Agricultural Economics, Extension & Marketing',
+        'Farm Tools, Machinery & Surveying'
+      ],
+      accounting: [
+        'Principles of Book-Keeping & Accounting Concepts',
+        'Source Documents, Journals & Ledger Accounts',
+        'Trial Balance & Suspense Accounts',
+        'Cash Book & Bank Reconciliation Statements',
+        'Final Accounts of Sole Traders & Adjustments',
+        'Partnership Accounts & Dissolution',
+        'Company Accounts, Shares & Debentures',
+        'Control Accounts, Incomplete Records & Non-Profit Accounts'
+      ],
+      commerce: [
+        'Introduction to Commerce, Trade & Aids to Trade',
+        'Business Units (Sole Trade, Partnership, LTD & Public Enterprises)',
+        'Home Trade, Wholesale, Retail & Warehousing',
+        'Foreign Trade, Balance of Payments & Customs',
+        'Banking, Insurance, Capital Market & Transport',
+        'Advertising, Consumer Protection & Commercial Law'
+      ],
+      economics: [
+        'Basic Economic Concepts, Scarcity & Choice',
+        'Theory of Demand, Supply & Price Mechanism',
+        'Consumer Behaviour, Production & Cost Curves',
+        'Market Structures (Perfect Competition, Monopoly & Oligopoly)',
+        'National Income, Money, Inflation & Banking',
+        'Public Finance, Taxation & Economic Development',
+        'International Trade, Exchange Rates & Regional Integration'
+      ],
+      marketing: [
+        'Marketing Concepts, Market Research & Buyer Behaviour',
+        'Product Planning, Branding & Packaging',
+        'Pricing Strategies & Distribution Channels',
+        'Promotion, Advertising, Personal Selling & Sales Promotion',
+        'E-Marketing, Customer Service & Merchandising'
+      ],
+      government: [
+        'Basic Concepts of Government (Power, Authority, Legitimacy & Sovereignty)',
+        'Forms & Systems of Government (Democracy, Presidential, Parliamentary & Federalism)',
+        'Constitutions, Rule of Law & Fundamental Human Rights',
+        'Organs of Government (Legislature, Executive & Judiciary)',
+        'Political Parties, Elections, Electoral Systems & Pressure Groups',
+        'Public Administration, Civil Service & Local Government',
+        'Pre-Colonial, Colonial & Post-Independence Nigerian Politics',
+        'Foreign Policy, ECOWAS, African Union & United Nations'
+      ],
+      literature: [
+        'Literary Appreciation, Figures of Speech & Poetic Devices',
+        'Drama Techniques, Characterization & Dramatic Irony',
+        'Prose Narrative Techniques, Plot, Setting & Themes',
+        'African & Non-African Prose, Drama and Poetry'
+      ],
+      crs: [
+        'Creation, Covenant & Leadership in the Old Testament',
+        'Prophets, Judges & Kings in Israel',
+        'Birth, Ministry, Miracles & Teachings of Jesus Christ',
+        'Crucifixion, Resurrection & Ascension of Jesus',
+        'Early Church, Acts of the Apostles & Paul’s Epistles',
+        'Christian Ethics & Social Responsibilities'
+      ],
+      irs: [
+        'Revelation, Compilation & Themes of the Glorious Qur’an',
+        'Hadith Literature & Authenticity',
+        'Tawheed (Articles of Faith) & Pillars of Islam',
+        'Fiqh (Taharat, Salat, Zakat, Sawm, Hajj & Mu’amalat)',
+        'Sirah (Life of Prophet Muhammad) & Khulafa’ ar-Rashidun',
+        'Islamic Moral Teachings & Family System'
+      ],
+      civic: [
+        'Citizenship, Values & National Consciousness',
+        'Democracy, Rule of Law & Constitutionalism',
+        'Human Rights, Cultism & Drug Abuse Prevention',
+        'Responsible Parenthood & Traffic Regulations',
+        'Civil Society, Public Service & National Integration'
+      ],
+      geography: [
+        'Map Reading, Scale, Grid Reference & Statistical Diagrams',
+        'Earth Structure, Rocks, Plate Tectonics & Landforms',
+        'Weather, Climate, Vegetation & Soils',
+        'Population, Settlement, Migration & Urbanization',
+        'Transport, Trade, Manufacturing & Resource Conservation',
+        'Regional Geography of Nigeria & West Africa'
+      ],
+      data_processing: [
+        'Evolution of Computing, Data & Information',
+        'Number Systems, Logic Gates & Boolean Algebra',
+        'Computer Hardware, Software & Operating Systems',
+        'Database Management Systems & SQL Basics',
+        'Networking, Internet Security & Data Integrity',
+        'Word Processing, Spreadsheets & Presentation Tools'
+      ],
+      animal_husbandry: [
+        'Anatomy, Physiology & Digestion in Ruminants vs Non-Ruminants',
+        'Breeds, Breeding & Artificial Insemination',
+        'Feeds, Nutrition & Ration Formulation',
+        'Housing, Biosecurity, Parasites & Livestock Diseases',
+        'Poultry, Cattle, Sheep, Goat & Swine Management'
+      ],
+      fisheries: [
+        'Fish Biology, Anatomy & Classification',
+        'Pond Construction, Water Quality & Management',
+        'Fish Hatchery, Breeding & Fingerling Production',
+        'Fish Nutrition, Feed Formulation & Health Management',
+        'Harvesting, Processing, Preservation & Fish Marketing'
+      ]
+    };
+
     const USER_CACHE_KEY = 'xper_user_cache';
+
+    function populateTopicsForSubject(subjectKey = 'mathematics') {
+      const selectEl = document.getElementById('topicSelect');
+      if (!selectEl) return;
+      const key = String(subjectKey || 'mathematics').toLowerCase().trim();
+      const topics = SUBJECT_TOPICS[key] || [];
+
+      selectEl.innerHTML = [
+        `<option value="all">All Topics (Full Paper)</option>`,
+        ...topics.map(t => `<option value="${escapeHtmlText(t)}">${escapeHtmlText(t)}</option>`)
+      ].join('');
+      selectEl.value = 'all';
+    }
 
     function escapeHtmlText(str) {
       return String(str || '')
@@ -1154,6 +1334,8 @@
 
     async function initApp() {
       renderLandingSubjects('all');
+      populateTopicsForSubject(document.getElementById('subjectSelect')?.value || 'mathematics');
+
       const token = localStorage.getItem('xper_token');
       let cachedUser = null;
 
@@ -1548,16 +1730,36 @@
             <div class="space-y-2.5">
               ${q.options.map((opt, idx) => {
                 const letter = ['A', 'B', 'C', 'D'][idx];
+                const isSelected = chosen === idx;
                 let boxCls = 'border border-stone-200 hover:border-stone-500 bg-white';
-                if (!isSubmitted && chosen === idx) boxCls = 'border-2 border-[#110F0D] bg-stone-50';
+                let dotOuterCls = 'border-stone-400 bg-white';
+                let dotInnerCls = 'hidden';
+
+                if (!isSubmitted && isSelected) {
+                  boxCls = 'border-2 border-[#110F0D] bg-stone-50';
+                  dotOuterCls = 'border-[#110F0D] bg-[#110F0D]';
+                  dotInnerCls = 'block w-1.5 h-1.5 rounded-full bg-white';
+                }
                 if (isSubmitted) {
-                  if (idx === q.answer) boxCls = 'border-2 border-emerald-700 bg-emerald-50';
-                  else if (chosen === idx) boxCls = 'border-2 border-red-600 bg-red-50';
+                  if (idx === q.answer) {
+                    boxCls = 'border-2 border-emerald-700 bg-emerald-50';
+                    dotOuterCls = 'border-emerald-700 bg-emerald-700';
+                    dotInnerCls = 'block w-1.5 h-1.5 rounded-full bg-white';
+                  } else if (isSelected) {
+                    boxCls = 'border-2 border-red-600 bg-red-50';
+                    dotOuterCls = 'border-red-600 bg-red-600';
+                    dotInnerCls = 'block w-1.5 h-1.5 rounded-full bg-white';
+                  }
                 }
                 return `
-                  <button onclick="selectOption(${idx})" ${isSubmitted ? 'disabled' : ''} class="w-full text-left p-3.5 flex items-start gap-3 transition ${boxCls}">
-                    <span class="kbd-chip ${chosen === idx ? '!bg-[#110F0D] !text-white !border-[#110F0D]' : ''}">${letter}</span>
-                    <span class="text-sm text-stone-900 min-w-0 break-words">${formatRichMathHtml(opt)}</span>
+                  <button type="button" onclick="selectOption(${idx})" ${isSubmitted ? 'disabled' : ''} class="w-full text-left p-3.5 flex items-center justify-between gap-3 transition ${boxCls}">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <span class="kbd-chip ${isSelected ? '!bg-[#110F0D] !text-white !border-[#110F0D]' : ''}">${letter}</span>
+                      <span class="text-sm text-stone-900 min-w-0 break-words">${formatRichMathHtml(opt)}</span>
+                    </div>
+                    <span aria-hidden="true" class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${dotOuterCls}">
+                      <span class="${dotInnerCls}"></span>
+                    </span>
                   </button>
                 `;
               }).join('')}
