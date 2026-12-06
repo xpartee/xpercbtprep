@@ -1146,7 +1146,6 @@
     function normalizeMathSyntax(rawText) {
       let text = String(rawText || '');
 
-      // Unescape HTML entities for sup/sub and operators
       text = text
         .replace(/&lt;sup\s*&gt;/gi, '<sup>')
         .replace(/&lt;\/\s*sup\s*&gt;/gi, '</sup>')
@@ -1159,12 +1158,10 @@
         .replace(/&divide;/gi, '÷')
         .replace(/&plusmn;/gi, '±');
 
-      // Convert <sup>...</sup> and <sub>...</sub> into ^{...} and _{...}
       text = text
         .replace(/<sup>([\s\S]*?)<\/sup>/gi, (_, inner) => `^{${inner.trim()}}`)
         .replace(/<sub>([\s\S]*?)<\/sub>/gi, (_, inner) => `_{${inner.trim()}}`);
 
-      // Convert common Unicode math symbols into clean LaTeX macros when outside math blocks
       const symbolMap = [
         [/π/g, '\\pi '],
         [/θ/g, '\\theta '],
@@ -1190,7 +1187,6 @@
         [/∅/g, '\\emptyset ']
       ];
 
-      // Split out already-delimited math first so we don't mangle existing LaTeX
       const segments = text.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g);
 
       return segments.map(seg => {
@@ -1209,18 +1205,23 @@
           s = s.replace(rx, rep);
         }
 
-        // Convert plain text inequalities <= and >= (and =<, =>)
         s = s.replace(/(?<![<>!])<=/g, '\\le ');
         s = s.replace(/(?<![<>!])>=/g, '\\ge ');
         s = s.replace(/!=/g, '\\neq ');
 
-        // Convert derivative slash expressions like dy/dx or d^2y/dx^2 into \frac{...}{...}
+        // Mixed numbers like 1(1/2) or 2(3/4) -> 1\frac{1}{2}
+        s = s.replace(
+          /\b(\d+)\s*\(\s*([0-9]+(?:\.[0-9]+)?|[a-zA-Z]+)\s*\/\s*([0-9]+(?:\.[0-9]+)?|[a-zA-Z]+)\s*\)/g,
+          (_, whole, num, den) => `${whole}\\frac{${num}}{${den}}`
+        );
+
+        // Derivatives like dy/dx or d^2y/dx^2
         s = s.replace(
           /\b(d(?:\^\{?[\w+-]+\}?|\^[\w+-]+)?\s*[a-zA-Z])\s*\/\s*(d\s*[a-zA-Z](?:\^\{?[\w+-]+\}?|\^[\w+-]+)?)\b/g,
           (_, top, bot) => `\\frac{${top.trim()}}{${bot.trim()}}`
         );
 
-        // Convert parenthesized numerator/denominator: (A)/(B) or (A)/B or A/(B)
+        // Parenthesized fractions: (A)/(B), (A)/B, A/(B)
         s = s.replace(
           /\(([^()\n]+)\)\s*\/\s*\(([^()\n]+)\)/g,
           (_, num, den) => `\\frac{${num.trim()}}{${den.trim()}}`
@@ -1234,7 +1235,7 @@
           (_, num, den) => `\\frac{${num.trim()}}{${den.trim()}}`
         );
 
-        // Convert math-token fractions like a/b, 3/4, x/2, 2n/3 (avoiding obvious prose words like and/or)
+        // Simple math fractions: a/b, 3/4, x/2, 2n/3
         s = s.replace(
           /(?<![A-Za-z0-9_\\])([0-9]+(?:\.[0-9]+)?|[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+|_\{[^}]+\}|_[\w+-]+)?|[0-9]+[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?|[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+|_\{[^}]+\}|_[\w+-]+)?|[0-9]+[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+)?)(?![A-Za-z0-9_])/g,
           (full, num, den) => {
@@ -1245,14 +1246,14 @@
           }
         );
 
-        // Convert \sqrt{...} or \sqrt 9 or \sqrt x
+        // Square roots
         s = s.replace(/\\sqrt\s*\{([^{}]+)\}/g, (_, inner) => `\\sqrt{${inner.trim()}}`);
         s = s.replace(/\\sqrt\s+([A-Za-z0-9]+(?:\^\{[^}]+\}|\^[\w+-]+)?)/g, (_, term) => `\\sqrt{${term.trim()}}`);
 
-        // Normalize bare * between math terms into \cdot when adjacent to numbers, letters, parentheses, or braces
+        // Multiplication dots between math tokens
         s = s.replace(/([A-Za-z0-9)}\]])\s*\*\s*([A-Za-z0-9(\[\\])/g, '$1 \\cdot $2');
 
-        // Wrap math expressions containing \frac, \sqrt, ^, _, trig/log macros, or inequalities in $ ... $
+        // Wrap math expressions in $ ... $
         s = s.replace(
           /(?:\\frac\{[^{}]*\}\{[^{}]*\}|\\sqrt\{[^{}]*\}|\\(?:sin|cos|tan|cot|sec|csc|log|ln|lim|sum|prod|int)\b|[A-Za-z0-9()[\]]+(?:\^\{[^}]*\}|\^[^\s,.;:!?()]+|_\{[^}]*\}|_[^\s,.;:!?()]+)+|(?:[A-Za-z0-9]+(?:\^\{[^}]*\}|\^[^\s,.;:!?()]+)?)\s*(?:\\le|\\ge|\\neq|=)\s*(?:[A-Za-z0-9()+-]+(?:\^\{[^}]*\}|\^[^\s,.;:!?()]+)?))/g,
           (match) => {
