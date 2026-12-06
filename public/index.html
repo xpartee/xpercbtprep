@@ -1143,40 +1143,127 @@
         .replace(/>/g, '&gt;');
     }
 
-    function normalizeSubAndSupTags(rawText) {
+    function normalizeMathSyntax(rawText) {
       let text = String(rawText || '');
 
-      // Normalize both raw <sup>/<sub> and HTML-escaped &lt;sup&gt;/&lt;sub&gt;
+      // Unescape HTML entities for sup/sub and operators
       text = text
         .replace(/&lt;sup\s*&gt;/gi, '<sup>')
         .replace(/&lt;\/\s*sup\s*&gt;/gi, '</sup>')
         .replace(/&lt;sub\s*&gt;/gi, '<sub>')
-        .replace(/&lt;\/\s*sub\s*&gt;/gi, '</sub>');
+        .replace(/&lt;\/\s*sub\s*&gt;/gi, '</sub>')
+        .replace(/&le;/gi, '≤')
+        .replace(/&ge;/gi, '≥')
+        .replace(/&ne;/gi, '≠')
+        .replace(/&times;/gi, '×')
+        .replace(/&divide;/gi, '÷')
+        .replace(/&plusmn;/gi, '±');
 
-      // Convert <sup>content</sup> -> ^{content} and <sub>content</sub> -> _{content}
+      // Convert <sup>...</sup> and <sub>...</sub> into ^{...} and _{...}
       text = text
         .replace(/<sup>([\s\S]*?)<\/sup>/gi, (_, inner) => `^{${inner.trim()}}`)
         .replace(/<sub>([\s\S]*?)<\/sub>/gi, (_, inner) => `_{${inner.trim()}}`);
 
-      return text;
-    }
+      // Convert common Unicode math symbols into clean LaTeX macros when outside math blocks
+      const symbolMap = [
+        [/π/g, '\\pi '],
+        [/θ/g, '\\theta '],
+        [/α/g, '\\alpha '],
+        [/β/g, '\\beta '],
+        [/γ/g, '\\gamma '],
+        [/Δ/g, '\\Delta '],
+        [/δ/g, '\\delta '],
+        [/λ/g, '\\lambda '],
+        [/μ/g, '\\mu '],
+        [/σ/g, '\\sigma '],
+        [/Ω/g, '\\Omega '],
+        [/ω/g, '\\omega '],
+        [/∞/g, '\\infty '],
+        [/√/g, '\\sqrt'],
+        [/≤/g, '\\le '],
+        [/≥/g, '\\ge '],
+        [/≠/g, '\\neq '],
+        [/≈/g, '\\approx '],
+        [/±/g, '\\pm '],
+        [/×/g, '\\cdot '],
+        [/÷/g, '/'],
+        [/∅/g, '\\emptyset ']
+      ];
 
-    function convertPlainFractionsToLatex(rawText) {
-      let text = String(rawText || '');
+      // Split out already-delimited math first so we don't mangle existing LaTeX
+      const segments = text.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g);
 
-      // Convert (...)/(...) into $$\frac{...}{...}$$ when not already wrapped in $...$
-      text = text.replace(
-        /(?<!\$)\(([^()\n]+)\)\s*\/\s*\(([^()\n]+)\)(?!\$)/g,
-        (_, num, den) => `$$\\frac{${num.trim()}}{${den.trim()}}$$`
-      );
+      return segments.map(seg => {
+        if (!seg) return '';
+        if (
+          (seg.startsWith('$$') && seg.endsWith('$$')) ||
+          (seg.startsWith('$') && seg.endsWith('$')) ||
+          (seg.startsWith('\\[') && seg.endsWith('\\]')) ||
+          (seg.startsWith('\\(') && seg.endsWith('\\)'))
+        ) {
+          return seg;
+        }
 
-      // Convert simple standalone number/number fractions (e.g., 3/4) into $\frac{3}{4}$
-      text = text.replace(
-        /(?<![\w$.\\/])(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)(?![\w$.\\/])/g,
-        (_, num, den) => `$\\frac{${num}}{${den}}$`
-      );
+        let s = seg;
+        for (const [rx, rep] of symbolMap) {
+          s = s.replace(rx, rep);
+        }
 
-      return text;
+        // Convert plain text inequalities <= and >= (and =<, =>)
+        s = s.replace(/(?<![<>!])<=/g, '\\le ');
+        s = s.replace(/(?<![<>!])>=/g, '\\ge ');
+        s = s.replace(/!=/g, '\\neq ');
+
+        // Convert derivative slash expressions like dy/dx or d^2y/dx^2 into \frac{...}{...}
+        s = s.replace(
+          /\b(d(?:\^\{?[\w+-]+\}?|\^[\w+-]+)?\s*[a-zA-Z])\s*\/\s*(d\s*[a-zA-Z](?:\^\{?[\w+-]+\}?|\^[\w+-]+)?)\b/g,
+          (_, top, bot) => `\\frac{${top.trim()}}{${bot.trim()}}`
+        );
+
+        // Convert parenthesized numerator/denominator: (A)/(B) or (A)/B or A/(B)
+        s = s.replace(
+          /\(([^()\n]+)\)\s*\/\s*\(([^()\n]+)\)/g,
+          (_, num, den) => `\\frac{${num.trim()}}{${den.trim()}}`
+        );
+        s = s.replace(
+          /\(([^()\n]+)\)\s*\/\s*([A-Za-z0-9]+(?:\^\{[^}]+\}|\^[\w+-]+|_\{[^}]+\}|_[\w+-]+)?)/g,
+          (_, num, den) => `\\frac{${num.trim()}}{${den.trim()}}`
+        );
+        s = s.replace(
+          /([A-Za-z0-9]+(?:\^\{[^}]+\}|\^[\w+-]+|_\{[^}]+\}|_[\w+-]+)?)\s*\/\s*\(([^()\n]+)\)/g,
+          (_, num, den) => `\\frac{${num.trim()}}{${den.trim()}}`
+        );
+
+        // Convert math-token fractions like a/b, 3/4, x/2, 2n/3 (avoiding obvious prose words like and/or)
+        s = s.replace(
+          /(?<![A-Za-z0-9_\\])([0-9]+(?:\.[0-9]+)?|[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+|_\{[^}]+\}|_[\w+-]+)?|[0-9]+[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?|[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+|_\{[^}]+\}|_[\w+-]+)?|[0-9]+[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+)?)(?![A-Za-z0-9_])/g,
+          (full, num, den) => {
+            const pair = `${num.toLowerCase()}/${den.toLowerCase()}`;
+            const prosePairs = ['and/or', 'his/her', 'he/she', 'on/off', 'in/out', 'yes/no', 'true/false', 'am/pm'];
+            if (prosePairs.includes(pair)) return full;
+            return `\\frac{${num.trim()}}{${den.trim()}}`;
+          }
+        );
+
+        // Convert \sqrt{...} or \sqrt 9 or \sqrt x
+        s = s.replace(/\\sqrt\s*\{([^{}]+)\}/g, (_, inner) => `\\sqrt{${inner.trim()}}`);
+        s = s.replace(/\\sqrt\s+([A-Za-z0-9]+(?:\^\{[^}]+\}|\^[\w+-]+)?)/g, (_, term) => `\\sqrt{${term.trim()}}`);
+
+        // Normalize bare * between math terms into \cdot when adjacent to numbers, letters, parentheses, or braces
+        s = s.replace(/([A-Za-z0-9)}\]])\s*\*\s*([A-Za-z0-9(\[\\])/g, '$1 \\cdot $2');
+
+        // Wrap math expressions containing \frac, \sqrt, ^, _, trig/log macros, or inequalities in $ ... $
+        s = s.replace(
+          /(?:\\frac\{[^{}]*\}\{[^{}]*\}|\\sqrt\{[^{}]*\}|\\(?:sin|cos|tan|cot|sec|csc|log|ln|lim|sum|prod|int)\b|[A-Za-z0-9()[\]]+(?:\^\{[^}]*\}|\^[^\s,.;:!?()]+|_\{[^}]*\}|_[^\s,.;:!?()]+)+|(?:[A-Za-z0-9]+(?:\^\{[^}]*\}|\^[^\s,.;:!?()]+)?)\s*(?:\\le|\\ge|\\neq|=)\s*(?:[A-Za-z0-9()+-]+(?:\^\{[^}]*\}|\^[^\s,.;:!?()]+)?))/g,
+          (match) => {
+            const clean = match.trim();
+            if (!clean) return match;
+            return `$${clean}$`;
+          }
+        );
+
+        return s;
+      }).join('');
     }
 
     function formatInlineMarkdown(text) {
@@ -1186,8 +1273,7 @@
     }
 
     function formatRichMathHtml(rawText) {
-      const withTags = normalizeSubAndSupTags(rawText);
-      const normalized = convertPlainFractionsToLatex(withTags);
+      const normalized = normalizeMathSyntax(rawText);
       const lines = normalized.replace(/\r\n/g, '\n').split('\n');
       const blocks = [];
       let listItems = [];
