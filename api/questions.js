@@ -3,7 +3,6 @@ const { supabaseQuery, getAuthenticatedUser } = require('./_lib/security');
 const FREE_TRIAL_LIMIT = 5;
 
 const SUBJECT_MAP = {
-  // Mathematics & English
   mathematics: 'mathematics',
   maths: 'mathematics',
   mth: 'mathematics',
@@ -12,8 +11,6 @@ const SUBJECT_MAP = {
   'use-of-english': 'english',
   'english language': 'english',
   eng: 'english',
-
-  // Core Sciences
   physics: 'physics',
   phy: 'physics',
   chemistry: 'chemistry',
@@ -23,13 +20,12 @@ const SUBJECT_MAP = {
   'further mathematics': 'furthermaths',
   'further-mathematics': 'furthermaths',
   'further maths': 'furthermaths',
+  further_mathematics: 'furthermaths',
   fmt: 'furthermaths',
   'agricultural science': 'agric',
   'agricultural-science': 'agric',
   agric: 'agric',
   agr: 'agric',
-
-  // Commercial & Social Sciences
   'financial accounting': 'accounting',
   'financial-accounting': 'accounting',
   accounting: 'accounting',
@@ -48,8 +44,6 @@ const SUBJECT_MAP = {
   civ: 'civiledu',
   geography: 'geography',
   geo: 'geography',
-
-  // Arts & Humanities
   'literature-in-english': 'englishlit',
   'literature in english': 'englishlit',
   literature: 'englishlit',
@@ -60,15 +54,15 @@ const SUBJECT_MAP = {
   'islamic religious studies': 'irk',
   'islamic-religious-studies': 'irk',
   irs: 'irk',
-
-  // Trade / Vocational Subjects
   'animal husbandry': 'animalhusbandry',
   'animal-husbandry': 'animalhusbandry',
+  animal_husbandry: 'animalhusbandry',
   anh: 'animalhusbandry',
   fisheries: 'fisheries',
   fsh: 'fisheries',
   'data processing': 'dataprocessing',
   'data-processing': 'dataprocessing',
+  data_processing: 'dataprocessing',
   data: 'dataprocessing',
   dp: 'dataprocessing'
 };
@@ -83,6 +77,15 @@ const EXAM_TYPE_MAP = {
   post_utme: 'post_utme',
   postutme: 'post_utme'
 };
+
+function shuffleArray(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 function buildFallbackQuestions(subject, examType, count) {
   const cleanSubject = subject.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -124,8 +127,21 @@ function parseGeminiJson(rawText) {
   }
 }
 
+async function fetchAlocPage(alocSubject, stationExamType, page, poolLimit) {
+  const url = `https://dev.aloc.com.ng/api/v1/questions?subject=${encodeURIComponent(alocSubject)}&examType=${encodeURIComponent(stationExamType)}&page=${page}&limit=${poolLimit}`;
+  const res = await fetch(url, {
+    headers: {
+      'X-API-Key': process.env.ALOC_API_KEY.trim(),
+      'Accept': 'application/json'
+    }
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
 
   try {
     const user = await getAuthenticatedUser(req);
@@ -156,34 +172,38 @@ module.exports = async (req, res) => {
     const debug = {
       hasAlocKey: Boolean(process.env.ALOC_API_KEY),
       hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
+      alocPage: null,
       alocStatus: null,
       alocMessage: null,
       geminiStatus: null,
       geminiMessage: null
     };
 
-    // 1. ALOC Station v1 Endpoint (X-API-Key header)
+    // 1. ALOC Station v1 with random page draw + shuffle
     if (process.env.ALOC_API_KEY) {
-      const url = `https://dev.aloc.com.ng/api/v1/questions?subject=${encodeURIComponent(alocSubject)}&examType=${encodeURIComponent(stationExamType)}&limit=${allowedCount}`;
-      const alocRes = await fetch(url, {
-        headers: {
-          'X-API-Key': process.env.ALOC_API_KEY.trim(),
-          'Accept': 'application/json'
-        }
-      });
+      const poolLimit = 40;
+      const randomPage = Math.floor(Math.random() * 25) + 1;
+      debug.alocPage = randomPage;
 
-      debug.alocStatus = alocRes.status;
-      const alocData = await alocRes.json().catch(() => ({}));
+      let alocResult = await fetchAlocPage(alocSubject, stationExamType, randomPage, poolLimit);
+      let rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
 
-      if (!alocRes.ok) {
-        debug.alocMessage = alocData?.message || alocData?.error?.message || alocData?.error || `HTTP ${alocRes.status}`;
+      // If randomPage exceeded available pages for this subject, retry page 1 with a 40-question pool
+      if (rawList.length === 0 && randomPage > 1) {
+        debug.alocPage = 1;
+        alocResult = await fetchAlocPage(alocSubject, stationExamType, 1, poolLimit);
+        rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
+      }
+
+      debug.alocStatus = alocResult.status;
+
+      if (!alocResult.ok) {
+        debug.alocMessage = alocResult.data?.message || alocResult.data?.error?.message || alocResult.data?.error || `HTTP ${alocResult.status}`;
+      } else if (rawList.length === 0) {
+        debug.alocMessage = alocResult.data?.message || 'Empty data array returned from ALOC v1';
       } else {
-        const rawList = Array.isArray(alocData?.data) ? alocData.data : [];
-        if (rawList.length === 0) {
-          debug.alocMessage = alocData?.message || 'Empty data array returned from ALOC v1';
-        }
-
-        questions = rawList.slice(0, allowedCount).map((item, idx) => {
+        const shuffledPool = shuffleArray(rawList);
+        questions = shuffledPool.slice(0, allowedCount).map((item, idx) => {
           const optObj = item.options || item.option || {};
           const opts = Array.isArray(optObj)
             ? optObj.slice(0, 4)
@@ -211,9 +231,10 @@ module.exports = async (req, res) => {
       }
     }
 
-    // 2. Gemini Fallback (for subjects not in ALOC, e.g. Data Processing)
+    // 2. Gemini Fallback (with randomized topic seed so generated sets also vary)
     if (questions.length === 0 && process.env.GEMINI_API_KEY) {
-      const prompt = `Generate ${allowedCount} authentic Nigerian ${rawExamType.toUpperCase()} multiple-choice past questions for the subject "${subject}". Return ONLY a valid JSON array where each object has: "year" (string, e.g. "${rawExamType.toUpperCase()} Curriculum"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (short step-by-step explanation). No markdown formatting.`;
+      const seed = Math.floor(Math.random() * 100000);
+      const prompt = `Generate ${allowedCount} unique, non-repeating Nigerian ${rawExamType.toUpperCase()} multiple-choice past questions across varied syllabus topics for "${subject}" (random seed ${seed}). Return ONLY a valid JSON array where each object has: "year" (string, e.g. "${rawExamType.toUpperCase()} Curriculum"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (short step-by-step explanation). No markdown formatting.`;
       const gemRes = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY.trim())}`,
         {
@@ -230,7 +251,7 @@ module.exports = async (req, res) => {
         debug.geminiMessage = gemData?.error?.message || `HTTP ${gemRes.status}`;
       } else {
         const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        questions = parseGeminiJson(rawText).slice(0, allowedCount);
+        questions = shuffleArray(parseGeminiJson(rawText)).slice(0, allowedCount);
         if (questions.length > 0) {
           sourceUsed = 'gemini';
         } else {
