@@ -3,266 +3,445 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XperCBTprep — Examination Engine & Candidate Portal</title>
+  <title>XperCBTprep — National WAEC, JAMB & NECO Examination Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://js.paystack.co/v1/inline.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --canvas: #F6F7F9;
-      --surface: #FFFFFF;
-      --ink: #0F172A;
-      --accent: #0A3622;
+      --dark-base: #14110E;
+      --dark-elevated: #1D1915;
+      --cream-ink: #F7F5F0;
+      --gold-accent: #D49B35;
+      --forest: #0E3B2C;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--canvas);
-      color: var(--ink);
+      background-color: #FFFFFF;
+      color: #14110E;
       -webkit-font-smoothing: antialiased;
       margin: 0;
+      overflow-x: hidden;
     }
-    .font-head { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.04em;
+    }
     .font-mono { font-family: 'JetBrains Mono', monospace; }
-    .dot-grid {
-      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
-      background-size: 20px 20px;
+
+    /* Slow ambient living background drift ("moving underground") */
+    @keyframes ambientDrift {
+      0% { transform: scale(1.04) translate3d(0px, 0px, 0); }
+      50% { transform: scale(1.10) translate3d(-18px, -12px, 0); }
+      100% { transform: scale(1.04) translate3d(0px, 0px, 0); }
     }
+    .animate-ambient-bg {
+      animation: ambientDrift 22s ease-in-out infinite;
+    }
+
+    /* Infinite seamless marquee ticker ("moving letters") */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    /* Hide scrollbar for horizontal swipe cards */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     .kbd-chip {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      border: 1px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #475569;
+      padding: 2px 7px;
+      border: 1px solid #D6D3CD;
+      background: #F8F7F4;
+      color: #292524;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
   <!-- =========================================================
-       VIEW 1: EXECUTIVE LANDING PORTAL (Logged-Out State)
+       VIEW 1: ARCHITECTURAL LANDING EXPERIENCE (Logged-Out)
        ========================================================= -->
-  <div id="landingView" class="flex-1 flex flex-col">
-    <div class="bg-[#0A3622] text-white text-xs py-2 px-4 border-b border-white/10">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono font-bold text-[10px]">2026/27 GRANT</span>
-          <span class="text-emerald-100">90% Exam Season Subsidy Active — Full Access from <strong class="text-white">₦2,000/mo</strong> <span class="line-through opacity-50">₦20,000</span></span>
-        </div>
-        <button onclick="openAuth('register')" class="text-amber-300 hover:text-amber-200 font-semibold underline">
-          Claim 5 Free Trial Questions →
-        </button>
-      </div>
-    </div>
+  <div id="landingView">
 
-    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-            <rect width="36" height="36" rx="8" fill="#0A3622"/>
-            <path d="M11 11L25 25M25 11L11 25" stroke="#FBBF24" stroke-width="2.8" stroke-linecap="round"/>
-            <circle cx="18" cy="18" r="3.5" fill="#0A3622" stroke="#FFFFFF" stroke-width="2"/>
-          </svg>
+    <!-- Dark Atmospheric Hero Section -->
+    <section class="relative bg-[#14110E] text-[#F7F5F0] overflow-hidden min-h-[90vh] flex flex-col justify-between">
+
+      <!-- Living Animated Underground Layer -->
+      <div class="absolute inset-0 pointer-events-none overflow-hidden">
+        <!-- Subtle architectural grid + drifting ambient radial glow -->
+        <div class="animate-ambient-bg absolute -inset-12 opacity-45"
+             style="background-image:
+               radial-gradient(circle at 75% 30%, rgba(212, 155, 53, 0.24), transparent 48%),
+               radial-gradient(circle at 20% 80%, rgba(14, 59, 44, 0.55), transparent 55%),
+               linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+               linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+               background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;">
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#14110E]/75 via-[#14110E]/55 to-[#14110E]"></div>
+      </div>
+
+      <!-- Top Navigation Bar -->
+      <header class="relative z-20 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+          <a href="#" class="font-display font-extrabold text-xl tracking-tight text-white">
+            XPER<span class="text-[#D49B35]">.</span>
+          </a>
+
+          <div class="hidden md:flex items-center gap-8 text-xs font-medium tracking-wider uppercase text-stone-300">
+            <a href="#disciplines" class="hover:text-white transition">20 Subjects</a>
+            <a href="#workstation-preview" class="hover:text-white transition">CBT Engine</a>
+            <a href="#subsidy-passes" class="hover:text-white transition">90% Subsidy</a>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button onclick="openAuth('login')" class="text-xs font-semibold uppercase tracking-wider text-stone-200 hover:text-white px-3 py-2">
+              Sign In
+            </button>
+            <!-- Circular Hamburger Drawer Trigger -->
+            <button onclick="toggleDrawer()" aria-label="Menu" class="w-10 h-10 rounded-full border border-white/25 hover:border-white flex flex-col items-center justify-center gap-1.5 transition">
+              <span class="w-4 h-[1.5px] bg-white block"></span>
+              <span class="w-4 h-[1.5px] bg-white block"></span>
+              <span class="w-4 h-[1.5px] bg-white block"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Oversized Bleed Watermark Typography -->
+      <div aria-hidden="true" class="relative z-10 select-none pointer-events-none overflow-hidden -mt-3 sm:-mt-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8">
+          <span class="font-display font-extrabold text-[23vw] sm:text-[175px] leading-[0.82] tracking-tighter text-white/95 block">
+            XPERCBT
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Hero Editorial Block -->
+      <div class="relative z-20 max-w-7xl mx-auto w-full px-5 sm:px-8 py-10 sm:py-14">
+        <div class="max-w-2xl space-y-6">
+          <!-- Hairline Pill Tag -->
+          <div class="inline-block border border-white/25 rounded-full px-4 py-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-stone-300">
+            WAEC • JAMB UTME • NECO — 90% SUBSIDY ACTIVE
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-6xl font-extrabold text-white leading-[1.03]">
+            Examination mastery, built for Nigerian candidates.
+          </h1>
+
+          <p class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
+            Practice 13,800+ verified past questions across 20 subjects—from Sciences and Financial Accounting to Marketing, Animal Husbandry, and Fisheries—with instant worked solutions.
+          </p>
+
+          <!-- Sharp Rectangular Primary CTA + Underlined Text Link -->
+          <div class="flex flex-wrap items-center gap-6 pt-2">
+            <button onclick="openAuth('register')" class="bg-white hover:bg-stone-200 text-[#14110E] font-bold text-xs uppercase tracking-[0.14em] px-7 py-4 transition">
+              Start 5 Free Questions
+            </button>
+            <a href="#disciplines" class="text-sm font-semibold text-white border-b border-white/60 hover:border-white pb-1 transition">
+              Explore 20 subjects
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Moving Marquee Ticker Strip -->
+      <div class="relative z-20 bg-[#0D0B09] border-t border-white/10 py-3.5 overflow-hidden">
+        <div class="animate-marquee font-mono text-[11px] uppercase tracking-[0.2em] text-stone-300">
+          <div class="flex items-center gap-8 px-4">
+            <span>20 ACCREDITED SUBJECTS</span>
+            <span class="text-[#D49B35]">•</span>
+            <span>90% EXAM SEASON RELIEF (₦2,000/MO)</span>
+            <span class="text-[#D49B35]">•</span>
+            <span>INSTANT OPAY & BANK TRANSFER ACTIVATION</span>
+            <span class="text-[#D49B35]">•</span>
+            <span>WORKED STEP-BY-STEP SOLUTIONS</span>
+            <span class="text-[#D49B35]">•</span>
+            <span>BUILT-IN SCIENTIFIC CALCULATOR</span>
+            <span class="text-[#D49B35]">•</span>
+          </div>
+          <!-- Duplicate for seamless infinite loop -->
+          <div class="flex items-center gap-8 px-4" aria-hidden="true">
+            <span>20 ACCREDITED SUBJECTS</span>
+            <span class="text-[#D49B35]">•</span>
+            <span>90% EXAM SEASON RELIEF (₦2,000/MO)</span>
+            <span class="text-[#D49B35]">•</span>
+            <span>INSTANT OPAY & BANK TRANSFER ACTIVATION</span>
+            <span class="text-[#D49B35]">•</span>
+            <span>WORKED STEP-BY-STEP SOLUTIONS</span>
+            <span class="text-[#D49B35]">•</span>
+            <span>BUILT-IN SCIENTIFIC CALCULATOR</span>
+            <span class="text-[#D49B35]">•</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- High-Contrast White Editorial Section: Explore by Stream -->
+    <section id="disciplines" class="bg-white py-16 sm:py-24 border-b border-stone-200">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <span class="font-head font-extrabold text-lg tracking-tight text-slate-900">XperCBT<span class="text-[#0A3622]">prep</span></span>
-            <span class="hidden sm:inline-block ml-2 font-mono text-[10px] uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">v2.6 CBT Engine</span>
+            <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500 block mb-2">
+              COMPLETE SYLLABUS COVERAGE
+            </span>
+            <h2 class="font-display text-4xl sm:text-5xl font-extrabold text-[#14110E] leading-[1.05]">
+              Explore by<br/>discipline
+            </h2>
           </div>
+          <p class="text-sm text-stone-600 max-w-sm">
+            Swipe across all four Nigerian secondary examination streams. Every candidate receives 5 free trial questions upon registration.
+          </p>
         </div>
 
-        <div class="flex items-center gap-3">
-          <button onclick="openAuth('login')" class="text-sm font-semibold text-slate-700 hover:text-slate-950 px-3 py-2">Sign In</button>
-          <button onclick="openAuth('register')" class="text-sm font-semibold bg-[#0A3622] hover:bg-[#14532D] text-white px-4 py-2 rounded-lg shadow-xs transition">Launch Portal</button>
-        </div>
-      </div>
-    </header>
-
-    <main class="flex-1 dot-grid">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-6 space-y-6">
-            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full px-3 py-1 text-xs font-medium text-slate-700 shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span>WAEC • JAMB UTME • NECO SSCE • 20 Accredited Subjects</span>
+        <!-- Horizontal Swipeable Cards (Inspired by Editorial Showcase) -->
+        <div class="flex gap-5 overflow-x-auto no-scrollbar pb-4 snap-x snap-mandatory">
+          <!-- Card 1: Sciences -->
+          <div onclick="openAuth('register')" class="cursor-pointer group relative min-w-[270px] sm:min-w-[300px] h-[390px] bg-[#162620] text-white p-7 flex flex-col justify-between snap-start overflow-hidden">
+            <div class="absolute inset-0 opacity-20 group-hover:scale-105 transition-transform duration-700"
+                 style="background-image: radial-gradient(circle at 80% 20%, #34D399, transparent 60%);"></div>
+            <div class="relative z-10 flex justify-between items-center font-mono text-[11px] text-emerald-300">
+              <span>01 / STREAM</span>
+              <span>7 SUBJECTS</span>
             </div>
-
-            <h1 class="font-head text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
-              Precision CBT simulation for Nigerian exam candidates.
-            </h1>
-
-            <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
-              Practice under real examination conditions with built-in scientific calculator, 20 WAEC/JAMB/NECO subjects (including Accounting, Marketing, Animal Husbandry & Fisheries), and instant worked solutions.
-            </p>
-
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <button onclick="openAuth('register')" class="bg-[#0A3622] hover:bg-[#14532D] text-white font-semibold px-6 py-3.5 rounded-lg text-sm shadow-sm transition">
-                Create Free Candidate Account
-              </button>
-              <a href="#plans" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold px-6 py-3.5 rounded-lg text-sm transition">
-                View 90% Discount Passes
-              </a>
+            <div class="relative z-10 space-y-2">
+              <h3 class="font-display text-2xl font-bold">Sciences</h3>
+              <p class="text-xs text-stone-300 leading-relaxed">
+                Mathematics • English • Physics • Chemistry • Biology • Further Maths • Agric
+              </p>
             </div>
           </div>
 
-          <div class="lg:col-span-6">
-            <div class="bg-white rounded-xl border border-slate-200 shadow-[0_20px_50px_rgba(15,23,42,0.08)] overflow-hidden">
-              <div class="bg-slate-900 text-slate-400 px-4 py-2.5 flex items-center justify-between text-xs">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
-                </div>
-                <span class="font-mono text-[11px] text-slate-300">portal.xpercbtprep.ng / exam-session</span>
-                <span class="font-mono text-[10px] text-emerald-400">LIVE</span>
-              </div>
-              <div class="p-6 space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div class="flex gap-1.5">
-                    <span class="px-2.5 py-1 rounded bg-[#0A3622] text-white font-mono text-[11px] font-semibold">MATHEMATICS</span>
-                    <span class="px-2.5 py-1 rounded bg-slate-100 text-slate-600 font-mono text-[11px]">ACCOUNTING</span>
-                    <span class="px-2.5 py-1 rounded bg-slate-100 text-slate-600 font-mono text-[11px]">ENGLISH</span>
-                  </div>
-                  <span class="font-mono text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded">01:54:18</span>
-                </div>
-                <p class="text-sm font-semibold text-slate-900">
-                  If the gradient of the curve y = ax² + bx at the point (1, 5) is 7, find the values of a and b.
-                </p>
-                <div class="space-y-2 text-xs">
-                  <div class="p-2.5 rounded-lg border border-slate-200 flex items-center gap-2.5 text-slate-600"><span class="kbd-chip">A</span> a = 3, b = 2</div>
-                  <div class="p-2.5 rounded-lg border-2 border-[#0A3622] bg-emerald-50/50 flex items-center justify-between font-semibold text-slate-900">
-                    <div class="flex items-center gap-2.5"><span class="kbd-chip !bg-[#0A3622] !text-white !border-[#0A3622]">B</span> a = 2, b = 3</div>
-                    <span class="font-mono text-[10px] text-[#0A3622]">SELECTED</span>
-                  </div>
-                </div>
-              </div>
+          <!-- Card 2: Commercial -->
+          <div onclick="openAuth('register')" class="cursor-pointer group relative min-w-[270px] sm:min-w-[300px] h-[390px] bg-[#1F1A16] text-white p-7 flex flex-col justify-between snap-start overflow-hidden">
+            <div class="absolute inset-0 opacity-25 group-hover:scale-105 transition-transform duration-700"
+                 style="background-image: radial-gradient(circle at 80% 20%, #D49B35, transparent 60%);"></div>
+            <div class="relative z-10 flex justify-between items-center font-mono text-[11px] text-amber-300">
+              <span>02 / STREAM</span>
+              <span>4 SUBJECTS</span>
+            </div>
+            <div class="relative z-10 space-y-2">
+              <h3 class="font-display text-2xl font-bold">Commercial</h3>
+              <p class="text-xs text-stone-300 leading-relaxed">
+                Financial Accounting • Commerce • Economics • Marketing
+              </p>
             </div>
           </div>
-        </div>
 
-        <!-- Pricing Grid -->
-        <div id="plans" class="mt-16 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-2xs">
-          <div class="grid md:grid-cols-3 gap-6">
-            <div class="border border-slate-200 rounded-lg p-5 flex flex-col justify-between space-y-5">
-              <div>
-                <div class="font-mono text-xs font-bold text-slate-500">STARTER TRIAL</div>
-                <div class="font-head text-3xl font-extrabold text-slate-900 mt-2">₦0</div>
-                <p class="text-xs text-slate-500 mt-1">5 verified past questions across 20 subjects</p>
-              </div>
-              <button onclick="openAuth('register')" class="w-full py-2.5 px-4 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800">Start Free Trial</button>
+          <!-- Card 3: Arts & Humanities -->
+          <div onclick="openAuth('register')" class="cursor-pointer group relative min-w-[270px] sm:min-w-[300px] h-[390px] bg-[#181B24] text-white p-7 flex flex-col justify-between snap-start overflow-hidden">
+            <div class="absolute inset-0 opacity-25 group-hover:scale-105 transition-transform duration-700"
+                 style="background-image: radial-gradient(circle at 80% 20%, #60A5FA, transparent 60%);"></div>
+            <div class="relative z-10 flex justify-between items-center font-mono text-[11px] text-sky-300">
+              <span>03 / STREAM</span>
+              <span>6 SUBJECTS</span>
             </div>
-            <div class="border border-slate-200 rounded-lg p-5 flex flex-col justify-between space-y-5">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-xs font-bold text-[#0A3622]">30-DAY PASS</span>
-                  <span class="font-mono text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">SAVE 90%</span>
-                </div>
-                <div class="flex items-baseline gap-2 mt-2">
-                  <span class="font-head text-3xl font-extrabold text-slate-900">₦2,000</span>
-                  <span class="text-xs text-slate-400 line-through">₦20,000</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-1">Unlimited practice & worked solutions for 30 days</p>
-              </div>
-              <button onclick="openAuth('register')" class="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white">Register & Activate ₦2,000</button>
+            <div class="relative z-10 space-y-2">
+              <h3 class="font-display text-2xl font-bold">Arts & Socials</h3>
+              <p class="text-xs text-stone-300 leading-relaxed">
+                Government • Literature • CRS • IRS • Civic Education • Geography
+              </p>
             </div>
-            <div class="border-2 border-[#0A3622] bg-[#0A3622]/[0.02] rounded-lg p-5 flex flex-col justify-between space-y-5">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-xs font-bold text-[#0A3622]">FULL EXAM SEASON</span>
-                  <span class="font-mono text-[10px] font-bold bg-amber-400 text-slate-950 px-2 py-0.5 rounded">ONE-TIME</span>
-                </div>
-                <div class="flex items-baseline gap-2 mt-2">
-                  <span class="font-head text-3xl font-extrabold text-slate-900">₦5,000</span>
-                  <span class="text-xs text-slate-400 line-through">₦50,000</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-1">180 days — covers WAEC, JAMB & NECO</p>
-              </div>
-              <button onclick="openAuth('register')" class="w-full py-2.5 px-4 rounded-lg bg-[#0A3622] hover:bg-[#14532D] text-xs font-bold text-white">Register & Activate ₦5,000</button>
+          </div>
+
+          <!-- Card 4: Trade & Vocational -->
+          <div onclick="openAuth('register')" class="cursor-pointer group relative min-w-[270px] sm:min-w-[300px] h-[390px] bg-[#241916] text-white p-7 flex flex-col justify-between snap-start overflow-hidden">
+            <div class="absolute inset-0 opacity-25 group-hover:scale-105 transition-transform duration-700"
+                 style="background-image: radial-gradient(circle at 80% 20%, #F97316, transparent 60%);"></div>
+            <div class="relative z-10 flex justify-between items-center font-mono text-[11px] text-orange-300">
+              <span>04 / STREAM</span>
+              <span>3 SUBJECTS</span>
+            </div>
+            <div class="relative z-10 space-y-2">
+              <h3 class="font-display text-2xl font-bold">Trade & Vocational</h3>
+              <p class="text-xs text-stone-300 leading-relaxed">
+                Data Processing • Animal Husbandry • Fisheries
+              </p>
             </div>
           </div>
         </div>
       </div>
-    </main>
+    </section>
+
+    <!-- Editorial Subsidy Pricing Section -->
+    <section id="subsidy-passes" class="bg-[#FAF9F6] py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="max-w-xl mb-12 space-y-3">
+          <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9A6B19] font-bold">
+            90% EXAM SEASON RELIEF
+          </span>
+          <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-[#14110E]">
+            Candidate Passes
+          </h2>
+          <p class="text-sm text-stone-600">
+            Register with your email and password first. Pay seamlessly via OPay, PalmPay, Kuda, Bank Transfer, USSD, or ATM Card through Paystack.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 border border-stone-300 bg-white divide-y md:divide-y-0 md:divide-x divide-stone-300">
+          <!-- Free Trial -->
+          <div class="p-8 flex flex-col justify-between space-y-8">
+            <div class="space-y-4">
+              <div class="font-mono text-[11px] uppercase tracking-widest text-stone-500">01 / TRIAL</div>
+              <div class="font-display text-4xl font-extrabold text-[#14110E]">₦0</div>
+              <p class="text-xs text-stone-600 leading-relaxed">
+                5 verified past questions across any of the 20 subjects plus worked solution preview.
+              </p>
+            </div>
+            <button onclick="openAuth('register')" class="w-full border border-[#14110E] hover:bg-[#14110E] hover:text-white text-[#14110E] font-bold text-xs uppercase tracking-widest py-3.5 transition">
+              Create Free Account
+            </button>
+          </div>
+
+          <!-- Monthly Pass -->
+          <div class="p-8 flex flex-col justify-between space-y-8">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest">
+                <span class="text-stone-500">02 / 30-DAY PASS</span>
+                <span class="text-emerald-800 font-bold">SAVE 90%</span>
+              </div>
+              <div class="flex items-baseline gap-2.5">
+                <span class="font-display text-4xl font-extrabold text-[#14110E]">₦2,000</span>
+                <span class="text-xs text-stone-400 line-through">₦20,000</span>
+              </div>
+              <p class="text-xs text-stone-600 leading-relaxed">
+                Unlimited WAEC, JAMB & NECO past questions and 24/7 step-by-step worked solutions for 30 days.
+              </p>
+            </div>
+            <button onclick="openAuth('register')" class="w-full bg-[#14110E] hover:bg-stone-800 text-white font-bold text-xs uppercase tracking-widest py-3.5 transition">
+              Register & Unlock ₦2,000
+            </button>
+          </div>
+
+          <!-- Season Pass -->
+          <div class="p-8 bg-[#14110E] text-white flex flex-col justify-between space-y-8">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest">
+                <span class="text-[#D49B35]">03 / FULL SEASON</span>
+                <span class="bg-[#D49B35] text-[#14110E] px-2 py-0.5 font-bold">ONE-TIME</span>
+              </div>
+              <div class="flex items-baseline gap-2.5">
+                <span class="font-display text-4xl font-extrabold text-white">₦5,000</span>
+                <span class="text-xs text-stone-500 line-through">₦50,000</span>
+              </div>
+              <p class="text-xs text-stone-300 leading-relaxed">
+                180 days of uninterrupted access covering your entire WAEC, JAMB & NECO exam cycle. Zero renewals.
+              </p>
+            </div>
+            <button onclick="openAuth('register')" class="w-full bg-[#D49B35] hover:bg-[#c28b29] text-[#14110E] font-bold text-xs uppercase tracking-widest py-3.5 transition">
+              Register & Unlock ₦5,000
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-[#14110E] text-stone-400 py-8 px-5 sm:px-8 text-xs border-t border-white/10">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span class="font-display font-bold text-white">XPERCBTPREP NIGERIA</span>
+        <span>Secured by Paystack • Bank Transfer, OPay, PalmPay & Card Supported</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Slide-Out Full-Screen Navigation Drawer (Mobile & Desktop) -->
+  <div id="navDrawer" class="hidden fixed inset-0 z-50 bg-[#14110E] text-white flex flex-col justify-between p-6 sm:p-10">
+    <div class="flex items-center justify-between border-b border-white/10 pb-5">
+      <span class="font-display font-extrabold text-xl">XPER<span class="text-[#D49B35]">.</span></span>
+      <button onclick="toggleDrawer()" class="w-10 h-10 rounded-full border border-white/25 flex items-center justify-center text-sm font-bold">✕</button>
+    </div>
+    <div class="space-y-6 font-display text-3xl sm:text-5xl font-extrabold">
+      <a href="#disciplines" onclick="toggleDrawer()" class="block hover:text-[#D49B35] transition">20 Subjects</a>
+      <a href="#subsidy-passes" onclick="toggleDrawer()" class="block hover:text-[#D49B35] transition">90% Subsidy Passes</a>
+      <button onclick="toggleDrawer(); openAuth('login');" class="block text-left hover:text-[#D49B35] transition">Candidate Login</button>
+      <button onclick="toggleDrawer(); openAuth('register');" class="block text-left text-[#D49B35]">Create Free Account →</button>
+    </div>
+    <div class="font-mono text-xs text-stone-400">
+      WAEC • JAMB UTME • NECO SSCE EXAMINATION PORTAL
+    </div>
   </div>
 
   <!-- =========================================================
-       VIEW 2: FULL-SCREEN WORKSPACE SHELL (Logged-In State)
+       VIEW 2: AUTHENTICATED CBT WORKSPACE & OWNER CONSOLE
        ========================================================= -->
-  <div id="workspaceView" class="hidden min-h-screen flex flex-col lg:flex-row bg-[#F6F7F9]">
-    <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between shrink-0">
+  <div id="workspaceView" class="hidden min-h-screen flex flex-col lg:flex-row bg-[#F7F6F2]">
+    <aside class="w-full lg:w-64 bg-[#14110E] text-white flex flex-col justify-between shrink-0">
       <div>
-        <div class="h-14 px-4 border-b border-slate-200 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
-              <rect width="36" height="36" rx="8" fill="#0A3622"/>
-              <path d="M11 11L25 25M25 11L11 25" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-            <span class="font-head font-extrabold text-base text-slate-900">XperCBTprep</span>
-          </div>
-          <span id="wsPlanPill" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">TRIAL</span>
+        <div class="h-14 px-5 border-b border-white/10 flex items-center justify-between">
+          <span class="font-display font-extrabold text-lg">XPER<span class="text-[#D49B35]">.</span></span>
+          <span id="wsPlanPill" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-white/10 text-[#D49B35]">TRIAL</span>
         </div>
 
         <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto">
-          <button onclick="switchTab('cbt')" id="tabBtn-cbt" class="ws-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#0A3622] text-white whitespace-nowrap">
-            <span>01</span> <span>CBT Exam Room</span>
+          <button onclick="switchTab('cbt')" id="tabBtn-cbt" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold bg-white text-[#14110E] whitespace-nowrap">
+            <span class="font-mono">01</span> <span>CBT Exam Room</span>
           </button>
-          <button onclick="switchTab('tutor')" id="tabBtn-tutor" class="ws-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-            <span>02</span> <span>Worked Solution Desk</span>
+          <button onclick="switchTab('tutor')" id="tabBtn-tutor" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap">
+            <span class="font-mono">02</span> <span>Worked Solution Desk</span>
           </button>
-          <button onclick="switchTab('upgrade')" id="tabBtn-upgrade" class="ws-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-            <span>03</span> <span>90% Subsidy Upgrade</span>
+          <button onclick="switchTab('upgrade')" id="tabBtn-upgrade" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap">
+            <span class="font-mono">03</span> <span>90% Subsidy Upgrade</span>
           </button>
-          <!-- Hidden unless ADMIN_EMAIL logs in -->
-          <button onclick="switchTab('admin')" id="tabBtn-admin" class="hidden ws-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 whitespace-nowrap">
-            <span>04</span> <span>Owner Admin Console</span>
+          <button onclick="switchTab('admin')" id="tabBtn-admin" class="hidden ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-[#D49B35] bg-white/5 hover:bg-white/10 whitespace-nowrap">
+            <span class="font-mono">04</span> <span>Owner Admin Console</span>
           </button>
         </nav>
       </div>
 
-      <div class="hidden lg:block p-4 border-t border-slate-200 space-y-3 bg-slate-50/70">
-        <div class="space-y-1">
-          <div class="text-xs font-bold text-slate-900 truncate" id="wsUserName">Candidate</div>
-          <div class="font-mono text-[11px] text-slate-500" id="wsQuotaText">0 / 5 Free Questions</div>
+      <div class="hidden lg:block p-5 border-t border-white/10 space-y-3">
+        <div>
+          <div class="text-xs font-bold text-white truncate" id="wsUserName">Candidate</div>
+          <div class="font-mono text-[11px] text-stone-400 mt-0.5" id="wsQuotaText">0 / 5 Trial Questions</div>
         </div>
-        <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-          <div id="wsQuotaBar" class="bg-[#0A3622] h-full transition-all" style="width: 0%"></div>
+        <div class="w-full bg-white/10 h-1 overflow-hidden">
+          <div id="wsQuotaBar" class="bg-[#D49B35] h-full transition-all" style="width: 0%"></div>
         </div>
-        <button onclick="logout()" class="w-full text-left text-xs font-medium text-slate-500 hover:text-red-600 pt-1">
-          Sign out of session →
-        </button>
+        <button onclick="logout()" class="text-xs text-stone-400 hover:text-white pt-1">Sign out →</button>
       </div>
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0">
-      <header class="h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-xs text-slate-500">
+      <header class="h-14 bg-white border-b border-stone-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-stone-500">
           <span class="font-mono">PORTAL</span>
           <span>/</span>
-          <span id="wsBreadcrumb" class="font-semibold text-slate-900">CBT Exam Room</span>
+          <span id="wsBreadcrumb" class="font-bold text-[#14110E]">CBT Exam Room</span>
         </div>
         <div class="flex items-center gap-2.5">
-          <button onclick="toggleCalculator()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-md border border-slate-200">
+          <button onclick="toggleCalculator()" class="text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-900 px-3 py-1.5 border border-stone-300">
             ∑ Calculator
           </button>
-          <button onclick="switchTab('upgrade')" id="topUpgradeCta" class="text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 rounded-md">
+          <button onclick="switchTab('upgrade')" id="topUpgradeCta" class="text-xs font-bold bg-[#D49B35] hover:bg-[#c28b29] text-[#14110E] px-3 py-1.5">
             Unlock Pro (90% Off)
           </button>
-          <button onclick="logout()" class="lg:hidden text-xs font-semibold text-slate-500 px-2 py-1">Exit</button>
+          <button onclick="logout()" class="lg:hidden text-xs font-semibold text-stone-500 px-2 py-1">Exit</button>
         </div>
       </header>
 
       <!-- TAB 1: CBT EXAM ROOM -->
       <div id="panel-cbt" class="p-4 sm:p-6 space-y-5 max-w-6xl w-full mx-auto">
-        <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-white border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
-            <select id="examTypeSelect" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800">
+            <select id="examTypeSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
               <option value="utme">JAMB (UTME)</option>
               <option value="wassce">WAEC (WASSCE)</option>
               <option value="neco">NECO (SSCE)</option>
             </select>
-            <select id="subjectSelect" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800">
+            <select id="subjectSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
               <optgroup label="Sciences & Mathematics">
                 <option value="mathematics">Mathematics</option>
                 <option value="english">Use of English</option>
@@ -292,131 +471,127 @@
                 <option value="fisheries">Fisheries</option>
               </optgroup>
             </select>
-            <button onclick="loadQuestions()" class="bg-[#0A3622] hover:bg-[#14532D] text-white font-semibold px-4 py-2 rounded-lg text-xs transition">
-              Load Examination Paper
+            <button onclick="loadQuestions()" class="bg-[#14110E] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2 text-xs transition">
+              Load Paper
             </button>
           </div>
-          <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-500">
+          <div class="hidden sm:flex items-center gap-2 text-[11px] text-stone-500">
             <span>Keys:</span> <span class="kbd-chip">A</span> <span class="kbd-chip">B</span> <span class="kbd-chip">C</span> <span class="kbd-chip">D</span> <span class="kbd-chip">N</span> <span class="kbd-chip">P</span>
           </div>
         </div>
 
-        <div id="cbtContainer" class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div id="cbtContainer" class="bg-white border border-stone-200 overflow-hidden">
           <div class="p-12 sm:p-16 text-center max-w-md mx-auto space-y-4">
-            <div class="font-mono text-xs font-bold text-[#0A3622] bg-emerald-50 border border-emerald-200 inline-block px-3 py-1 rounded">STANDBY</div>
-            <h3 class="font-head text-lg font-bold text-slate-900">Select Subject & Load Paper</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">Choose an examination board and subject from the toolbar above to fetch verified past questions onto your desk.</p>
-            <button onclick="loadQuestions()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-5 py-2.5 rounded-lg text-xs">Start First Paper</button>
+            <div class="font-mono text-xs font-bold text-[#0E3B2C] bg-emerald-50 border border-emerald-200 inline-block px-3 py-1">STANDBY</div>
+            <h3 class="font-display text-xl font-bold text-[#14110E]">Select Subject & Load Paper</h3>
+            <p class="text-xs text-stone-500 leading-relaxed">Choose an examination board and subject from the toolbar above to fetch verified past questions.</p>
+            <button onclick="loadQuestions()" class="bg-[#14110E] text-white font-bold uppercase tracking-wider px-6 py-3 text-xs">Start First Paper</button>
           </div>
         </div>
       </div>
 
       <!-- TAB 2: WORKED SOLUTION DESK -->
       <div id="panel-tutor" class="hidden p-4 sm:p-6 max-w-4xl w-full mx-auto space-y-5">
-        <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-          <div class="border-b border-slate-100 pb-3">
-            <h2 class="font-head text-lg font-bold text-slate-900">Worked Solution & Marking-Scheme Engine</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Enter any calculation, theory question, or difficult topic across all 20 subjects.</p>
+        <div class="bg-white border border-stone-200 p-6 space-y-4">
+          <div class="border-b border-stone-200 pb-3">
+            <h2 class="font-display text-lg font-bold text-[#14110E]">Worked Solution & Marking-Scheme Engine</h2>
+            <p class="text-xs text-stone-500 mt-0.5">Paste any calculation, theory question, or difficult topic across all 20 subjects.</p>
           </div>
-          <textarea id="aiPromptInput" rows="4" placeholder="Paste question here..." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3.5 text-sm text-slate-900 focus:outline-none focus:border-[#0A3622]"></textarea>
+          <textarea id="aiPromptInput" rows="4" placeholder="Paste question here..." class="w-full bg-[#FAF9F6] border border-stone-300 p-3.5 text-sm text-stone-900 focus:outline-none focus:border-[#14110E]"></textarea>
           <div class="flex items-center justify-between">
-            <span class="font-mono text-[11px] text-slate-400">CONTEXT: <strong id="tutorSubjectLabel" class="text-slate-700 uppercase">MATHEMATICS</strong></span>
-            <button onclick="askAiTutor()" class="bg-[#0A3622] hover:bg-[#14532D] text-white font-semibold px-5 py-2.5 rounded-lg text-xs">Solve Step-by-Step</button>
+            <span class="font-mono text-[11px] text-stone-500">SUBJECT: <strong id="tutorSubjectLabel" class="text-stone-900 uppercase">MATHEMATICS</strong></span>
+            <button onclick="askAiTutor()" class="bg-[#14110E] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2.5 text-xs">Solve Step-by-Step</button>
           </div>
-          <div id="aiReplyBox" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-5 text-sm text-slate-800 whitespace-pre-line leading-relaxed"></div>
+          <div id="aiReplyBox" class="hidden bg-[#FAF9F6] border border-stone-200 p-5 text-sm text-stone-800 whitespace-pre-line leading-relaxed"></div>
         </div>
       </div>
 
       <!-- TAB 3: 90% SUBSIDY UPGRADE -->
       <div id="panel-upgrade" class="hidden p-4 sm:p-6 max-w-4xl w-full mx-auto space-y-5">
-        <div class="bg-[#0A3622] text-white rounded-xl p-6">
-          <span class="font-mono text-[11px] font-bold text-amber-300">90% EXAM SEASON SUBSIDY APPLIED</span>
-          <h2 class="font-head text-xl font-bold mt-1">Upgrade Your Candidate Account</h2>
-          <p class="text-xs text-emerald-100 mt-1">Instant automatic activation via OPay, PalmPay, Kuda, Bank Transfer, USSD, or Card.</p>
+        <div class="bg-[#14110E] text-white p-6">
+          <span class="font-mono text-[11px] font-bold text-[#D49B35]">90% EXAM SEASON SUBSIDY APPLIED</span>
+          <h2 class="font-display text-2xl font-bold mt-1">Upgrade Your Candidate Account</h2>
+          <p class="text-xs text-stone-300 mt-1">Instant automatic activation via OPay, PalmPay, Kuda, Bank Transfer, USSD, or Card.</p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-5">
-          <div class="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between space-y-5">
+          <div class="bg-white border border-stone-200 p-6 flex flex-col justify-between space-y-5">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <span class="font-head font-bold text-base text-slate-900">30-Day Monthly Pass</span>
-                <span class="font-mono text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">90% OFF</span>
+                <span class="font-display font-bold text-base text-[#14110E]">30-Day Monthly Pass</span>
+                <span class="font-mono text-[10px] font-bold bg-emerald-50 text-emerald-900 px-2 py-0.5">90% OFF</span>
               </div>
               <div class="flex items-baseline gap-2">
-                <span class="font-head text-3xl font-extrabold text-slate-900">₦2,000</span>
-                <span class="text-xs text-slate-400 line-through">₦20,000</span>
+                <span class="font-display text-3xl font-extrabold text-[#14110E]">₦2,000</span>
+                <span class="text-xs text-stone-400 line-through">₦20,000</span>
               </div>
-              <ul class="text-xs text-slate-600 space-y-2 pt-3 border-t border-slate-100">
+              <ul class="text-xs text-stone-600 space-y-2 pt-3 border-t border-stone-100">
                 <li>✓ Unlimited CBT papers across all 20 subjects</li>
                 <li>✓ Unlimited worked solutions & step-by-step tutor</li>
                 <li>✓ 30 days full access</li>
               </ul>
             </div>
-            <button onclick="initiatePaystack('monthly', 2000)" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-lg text-xs">Pay ₦2,000 via Paystack</button>
+            <button onclick="initiatePaystack('monthly', 2000)" class="w-full bg-[#14110E] hover:bg-stone-800 text-white font-bold uppercase tracking-wider py-3.5 text-xs">Pay ₦2,000 via Paystack</button>
           </div>
 
-          <div class="bg-white border-2 border-[#0A3622] rounded-xl p-6 flex flex-col justify-between space-y-5">
+          <div class="bg-white border-2 border-[#14110E] p-6 flex flex-col justify-between space-y-5">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <span class="font-head font-bold text-base text-slate-900">Full Exam Season Pass</span>
-                <span class="font-mono text-[10px] font-bold bg-amber-400 text-slate-950 px-2 py-0.5 rounded">ONE-TIME</span>
+                <span class="font-display font-bold text-base text-[#14110E]">Full Exam Season Pass</span>
+                <span class="font-mono text-[10px] font-bold bg-[#D49B35] text-[#14110E] px-2 py-0.5">ONE-TIME</span>
               </div>
               <div class="flex items-baseline gap-2">
-                <span class="font-head text-3xl font-extrabold text-slate-900">₦5,000</span>
-                <span class="text-xs text-slate-400 line-through">₦50,000</span>
+                <span class="font-display text-3xl font-extrabold text-[#14110E]">₦5,000</span>
+                <span class="text-xs text-stone-400 line-through">₦50,000</span>
               </div>
-              <ul class="text-xs text-slate-600 space-y-2 pt-3 border-t border-slate-100">
+              <ul class="text-xs text-stone-600 space-y-2 pt-3 border-t border-stone-100">
                 <li>✓ 180 days access (WAEC + JAMB + NECO cycle)</li>
                 <li>✓ Single one-time payment—no renewals</li>
                 <li>✓ Unlimited worked solutions across all 20 subjects</li>
               </ul>
             </div>
-            <button onclick="initiatePaystack('season', 5000)" class="w-full bg-[#0A3622] hover:bg-[#14532D] text-white font-bold py-3 rounded-lg text-xs">Pay ₦5,000 One-Time Pass</button>
+            <button onclick="initiatePaystack('season', 5000)" class="w-full bg-[#0E3B2C] hover:bg-[#16523E] text-white font-bold uppercase tracking-wider py-3.5 text-xs">Pay ₦5,000 One-Time Pass</button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 4: OWNER ADMIN CONSOLE (Server-Verified ADMIN_EMAIL Only) -->
+      <!-- TAB 4: OWNER ADMIN CONSOLE -->
       <div id="panel-admin" class="hidden p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="font-mono text-[11px] font-bold text-amber-700 uppercase">Owner Telemetry</span>
-            <h2 class="font-head text-xl font-bold text-slate-900">XperCBTprep Admin Console</h2>
+            <span class="font-mono text-[11px] font-bold text-[#9A6B19] uppercase">Owner Telemetry</span>
+            <h2 class="font-display text-2xl font-bold text-[#14110E]">XperCBTprep Admin Console</h2>
           </div>
-          <button onclick="loadAdminData()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg text-xs">
-            Refresh Live Data
-          </button>
+          <button onclick="loadAdminData()" class="bg-[#14110E] text-white font-bold uppercase tracking-wider px-4 py-2 text-xs">Refresh Live Data</button>
         </div>
 
-        <!-- KPI Metrics -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white border border-slate-200 rounded-xl p-4">
-            <div class="font-mono text-[11px] text-slate-500">TOTAL REVENUE</div>
-            <div id="admRevenue" class="font-head text-2xl font-extrabold text-[#0A3622] mt-1">₦0</div>
+          <div class="bg-white border border-stone-200 p-4">
+            <div class="font-mono text-[11px] text-stone-500">TOTAL REVENUE</div>
+            <div id="admRevenue" class="font-display text-2xl font-extrabold text-[#0E3B2C] mt-1">₦0</div>
           </div>
-          <div class="bg-white border border-slate-200 rounded-xl p-4">
-            <div class="font-mono text-[11px] text-slate-500">ACTIVE PRO USERS</div>
-            <div id="admProCount" class="font-head text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="bg-white border border-stone-200 p-4">
+            <div class="font-mono text-[11px] text-stone-500">ACTIVE PRO USERS</div>
+            <div id="admProCount" class="font-display text-2xl font-extrabold text-[#14110E] mt-1">0</div>
           </div>
-          <div class="bg-white border border-slate-200 rounded-xl p-4">
-            <div class="font-mono text-[11px] text-slate-500">REGISTERED STUDENTS</div>
-            <div id="admUserCount" class="font-head text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="bg-white border border-stone-200 p-4">
+            <div class="font-mono text-[11px] text-stone-500">REGISTERED STUDENTS</div>
+            <div id="admUserCount" class="font-display text-2xl font-extrabold text-[#14110E] mt-1">0</div>
           </div>
-          <div class="bg-white border border-slate-200 rounded-xl p-4">
-            <div class="font-mono text-[11px] text-slate-500">PAID TRANSACTIONS</div>
-            <div id="admTxCount" class="font-head text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="bg-white border border-stone-200 p-4">
+            <div class="font-mono text-[11px] text-stone-500">PAID TRANSACTIONS</div>
+            <div id="admTxCount" class="font-display text-2xl font-extrabold text-[#14110E] mt-1">0</div>
           </div>
         </div>
 
-        <!-- Candidate Management Table -->
-        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <span class="font-head font-bold text-sm text-slate-900">Registered Candidates & Manual Activation</span>
-            <input id="adminSearchInput" oninput="filterAdminUsers()" type="text" placeholder="Search name or email..." class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-64" />
+        <div class="bg-white border border-stone-200 overflow-hidden">
+          <div class="p-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+            <span class="font-display font-bold text-sm text-[#14110E]">Candidates & Manual Pro Activation</span>
+            <input id="adminSearchInput" oninput="filterAdminUsers()" type="text" placeholder="Search name or email..." class="bg-[#FAF9F6] border border-stone-300 px-3 py-1.5 text-xs w-64" />
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 font-mono text-[11px] text-slate-500">
+              <thead class="bg-[#FAF9F6] border-b border-stone-200 font-mono text-[11px] text-stone-500">
                 <tr>
                   <th class="p-3.5">CANDIDATE</th>
                   <th class="p-3.5">STATUS</th>
@@ -425,8 +600,8 @@
                   <th class="p-3.5 text-right">MANUAL OVERRIDE</th>
                 </tr>
               </thead>
-              <tbody id="adminUsersBody" class="divide-y divide-slate-100">
-                <tr><td colspan="5" class="p-6 text-center text-slate-400">Click Refresh Live Data to load candidates...</td></tr>
+              <tbody id="adminUsersBody" class="divide-y divide-stone-100">
+                <tr><td colspan="5" class="p-6 text-center text-stone-400">Click Refresh Live Data to load candidates...</td></tr>
               </tbody>
             </table>
           </div>
@@ -436,64 +611,66 @@
   </div>
 
   <!-- Scientific Calculator Modal -->
-  <div id="calcModal" class="hidden fixed bottom-5 right-5 z-50 w-72 bg-slate-900 text-white rounded-xl shadow-2xl border border-slate-700 overflow-hidden">
-    <div class="px-3.5 py-2 bg-slate-950 flex items-center justify-between text-xs border-b border-slate-800">
-      <span class="font-mono font-bold text-amber-400">JAMB / WAEC CALC</span>
-      <button onclick="toggleCalculator()" class="text-slate-400 hover:text-white font-bold">✕</button>
+  <div id="calcModal" class="hidden fixed bottom-5 right-5 z-50 w-72 bg-[#14110E] text-white shadow-2xl border border-stone-700 overflow-hidden">
+    <div class="px-3.5 py-2 bg-black flex items-center justify-between text-xs border-b border-stone-800">
+      <span class="font-mono font-bold text-[#D49B35]">JAMB / WAEC CALC</span>
+      <button onclick="toggleCalculator()" class="text-stone-400 hover:text-white font-bold">✕</button>
     </div>
     <div class="p-3 space-y-2.5">
-      <input id="calcDisplay" type="text" readonly value="0" class="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-right font-mono text-lg font-bold text-emerald-400" />
+      <input id="calcDisplay" type="text" readonly value="0" class="w-full bg-black border border-stone-800 px-3 py-2 text-right font-mono text-lg font-bold text-emerald-400" />
       <div class="grid grid-cols-4 gap-1.5 font-mono text-xs">
-        <button onclick="calcClear()" class="bg-red-900/60 hover:bg-red-800 py-2 rounded font-bold">AC</button>
-        <button onclick="calcAppend('(')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">(</button>
-        <button onclick="calcAppend(')')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">)</button>
-        <button onclick="calcAppend('/')" class="bg-amber-600/80 hover:bg-amber-600 py-2 rounded font-bold">÷</button>
-        <button onclick="calcAppend('7')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">7</button>
-        <button onclick="calcAppend('8')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">8</button>
-        <button onclick="calcAppend('9')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">9</button>
-        <button onclick="calcAppend('*')" class="bg-amber-600/80 hover:bg-amber-600 py-2 rounded font-bold">×</button>
-        <button onclick="calcAppend('4')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">4</button>
-        <button onclick="calcAppend('5')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">5</button>
-        <button onclick="calcAppend('6')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">6</button>
-        <button onclick="calcAppend('-')" class="bg-amber-600/80 hover:bg-amber-600 py-2 rounded font-bold">−</button>
-        <button onclick="calcAppend('1')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">1</button>
-        <button onclick="calcAppend('2')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">2</button>
-        <button onclick="calcAppend('3')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">3</button>
-        <button onclick="calcAppend('+')" class="bg-amber-600/80 hover:bg-amber-600 py-2 rounded font-bold">+</button>
-        <button onclick="calcAppend('0')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">0</button>
-        <button onclick="calcAppend('.')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">.</button>
-        <button onclick="calcSqrt()" class="bg-slate-800 hover:bg-slate-700 py-2 rounded">√</button>
-        <button onclick="calcEval()" class="bg-emerald-600 hover:bg-emerald-500 py-2 rounded font-bold text-slate-950">=</button>
+        <button onclick="calcClear()" class="bg-red-900/70 py-2 font-bold">AC</button>
+        <button onclick="calcAppend('(')" class="bg-stone-800 py-2">(</button>
+        <button onclick="calcAppend(')')" class="bg-stone-800 py-2">)</button>
+        <button onclick="calcAppend('/')" class="bg-[#D49B35] text-[#14110E] py-2 font-bold">÷</button>
+        <button onclick="calcAppend('7')" class="bg-stone-800 py-2">7</button>
+        <button onclick="calcAppend('8')" class="bg-stone-800 py-2">8</button>
+        <button onclick="calcAppend('9')" class="bg-stone-800 py-2">9</button>
+        <button onclick="calcAppend('*')" class="bg-[#D49B35] text-[#14110E] py-2 font-bold">×</button>
+        <button onclick="calcAppend('4')" class="bg-stone-800 py-2">4</button>
+        <button onclick="calcAppend('5')" class="bg-stone-800 py-2">5</button>
+        <button onclick="calcAppend('6')" class="bg-stone-800 py-2">6</button>
+        <button onclick="calcAppend('-')" class="bg-[#D49B35] text-[#14110E] py-2 font-bold">−</button>
+        <button onclick="calcAppend('1')" class="bg-stone-800 py-2">1</button>
+        <button onclick="calcAppend('2')" class="bg-stone-800 py-2">2</button>
+        <button onclick="calcAppend('3')" class="bg-stone-800 py-2">3</button>
+        <button onclick="calcAppend('+')" class="bg-[#D49B35] text-[#14110E] py-2 font-bold">+</button>
+        <button onclick="calcAppend('0')" class="bg-stone-800 py-2">0</button>
+        <button onclick="calcAppend('.')" class="bg-stone-800 py-2">.</button>
+        <button onclick="calcSqrt()" class="bg-stone-800 py-2">√</button>
+        <button onclick="calcEval()" class="bg-emerald-600 py-2 font-bold text-black">=</button>
       </div>
     </div>
   </div>
 
-  <!-- Auth Modal -->
-  <div id="authModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="authTitle" class="font-head text-lg font-bold text-slate-900">Create Candidate Account</h3>
-        <button onclick="closeAuth()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+  <!-- Authentication Modal -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-stone-300 max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+        <h3 id="authTitle" class="font-display text-xl font-bold text-[#14110E]">Create Candidate Account</h3>
+        <button onclick="closeAuth()" class="text-stone-400 hover:text-stone-800 font-bold">✕</button>
       </div>
       <form onsubmit="submitAuth(event)" class="space-y-4">
         <div id="nameGroup">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-          <input id="authFullName" type="text" placeholder="e.g., Ibrahim Suleiman" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0A3622]" />
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Full Name</label>
+          <input id="authFullName" type="text" placeholder="e.g., Ibrahim Suleiman" class="w-full bg-[#FAF9F6] border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#14110E]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input id="authEmail" type="email" required placeholder="candidate@example.com" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0A3622]" />
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Email Address</label>
+          <input id="authEmail" type="email" required placeholder="candidate@example.com" class="w-full bg-[#FAF9F6] border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#14110E]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Password (min. 6 characters)</label>
-          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0A3622]" />
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Password (min. 6 characters)</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-[#FAF9F6] border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#14110E]" />
         </div>
-        <div id="authError" class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 p-3 rounded-lg"></div>
-        <button type="submit" id="authSubmitBtn" class="w-full bg-[#0A3622] hover:bg-[#14532D] text-white font-semibold py-3 rounded-lg text-sm transition">Register & Enter Workspace</button>
+        <div id="authError" class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 p-3"></div>
+        <button type="submit" id="authSubmitBtn" class="w-full bg-[#14110E] hover:bg-stone-800 text-white font-bold uppercase tracking-wider py-3.5 text-xs transition">
+          Register & Enter Workspace
+        </button>
       </form>
-      <div class="text-center text-xs text-slate-500">
-        <span id="authToggleText">Already have an account?</span>
-        <button type="button" onclick="toggleAuthMode()" id="authToggleBtn" class="font-bold text-[#0A3622] underline ml-1">Sign In</button>
+      <div class="text-center text-xs text-stone-500">
+        <span id="authToggleText">Already registered?</span>
+        <button type="button" onclick="toggleAuthMode()" id="authToggleBtn" class="font-bold text-[#14110E] underline ml-1">Sign In</button>
       </div>
     </div>
   </div>
@@ -510,6 +687,10 @@
     let secondsRemaining = 600;
     let paystackPublicKey = '';
     let adminUsersCache = [];
+
+    function toggleDrawer() {
+      document.getElementById('navDrawer').classList.toggle('hidden');
+    }
 
     async function initApp() {
       try {
@@ -547,7 +728,6 @@
 
       if (user.isPro) document.getElementById('topUpgradeCta').classList.add('hidden');
 
-      // Check if logged-in account is Owner Admin
       try {
         const admRes = await fetch('/api/admin', { headers: { 'Authorization': `Bearer ${token}` } });
         if (admRes.ok) {
@@ -570,11 +750,11 @@
         const btn = document.getElementById(`tabBtn-${t}`);
         if (!btn) return;
         if (t === tab) {
-          btn.className = 'ws-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#0A3622] text-white whitespace-nowrap';
+          btn.className = 'ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold bg-white text-[#14110E] whitespace-nowrap';
         } else if (t === 'admin') {
-          btn.className = 'ws-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 whitespace-nowrap';
+          btn.className = 'ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-[#D49B35] bg-white/5 hover:bg-white/10 whitespace-nowrap';
         } else {
-          btn.className = 'ws-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap';
+          btn.className = 'ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap';
         }
       });
       const titles = { cbt: 'CBT Exam Room', tutor: 'Worked Solution Desk', upgrade: '90% Subsidy Upgrade', admin: 'Owner Admin Console' };
@@ -612,7 +792,7 @@
     function renderAdminTable(list) {
       const tbody = document.getElementById('adminUsersBody');
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">No candidates found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-stone-400">No candidates found.</td></tr>`;
         return;
       }
       const now = new Date();
@@ -622,20 +802,20 @@
         return `
           <tr>
             <td class="p-3.5">
-              <div class="font-bold text-slate-900">${u.full_name}</div>
-              <div class="text-slate-500">${u.email}</div>
+              <div class="font-bold text-stone-900">${u.full_name}</div>
+              <div class="text-stone-500">${u.email}</div>
             </td>
             <td class="p-3.5">
-              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded ${isPro ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 ${isPro ? 'bg-emerald-100 text-emerald-900' : 'bg-stone-100 text-stone-600'}">
                 ${isPro ? `PRO (${u.plan.toUpperCase()})` : 'FREE'}
               </span>
             </td>
             <td class="p-3.5 font-mono">${u.free_questions_used || 0} / 5</td>
-            <td class="p-3.5 font-mono text-slate-500">${expText}</td>
+            <td class="p-3.5 font-mono text-stone-500">${expText}</td>
             <td class="p-3.5 text-right space-x-1.5">
-              <button onclick="adminAction('grant_pro', '${u.id}', 30)" class="bg-slate-900 text-white px-2.5 py-1 rounded font-semibold">+30d</button>
-              <button onclick="adminAction('grant_pro', '${u.id}', 180)" class="bg-[#0A3622] text-white px-2.5 py-1 rounded font-semibold">+180d</button>
-              ${isPro ? `<button onclick="adminAction('revoke_pro', '${u.id}', 0)" class="bg-red-100 text-red-700 px-2.5 py-1 rounded font-semibold">Revoke</button>` : ''}
+              <button onclick="adminAction('grant_pro', '${u.id}', 30)" class="bg-[#14110E] text-white px-2.5 py-1 font-semibold">+30d</button>
+              <button onclick="adminAction('grant_pro', '${u.id}', 180)" class="bg-[#0E3B2C] text-white px-2.5 py-1 font-semibold">+180d</button>
+              ${isPro ? `<button onclick="adminAction('revoke_pro', '${u.id}', 0)" class="bg-red-100 text-red-700 px-2.5 py-1 font-semibold">Revoke</button>` : ''}
             </td>
           </tr>
         `;
@@ -698,7 +878,7 @@
       const subject = document.getElementById('subjectSelect').value;
       const type = document.getElementById('examTypeSelect').value;
       const container = document.getElementById('cbtContainer');
-      container.innerHTML = `<div class="p-14 text-center font-mono text-xs text-slate-500">LOADING ${type.toUpperCase()} ${subject.toUpperCase()} PAPER...</div>`;
+      container.innerHTML = `<div class="p-14 text-center font-mono text-xs text-stone-500">LOADING ${type.toUpperCase()} ${subject.toUpperCase()} PAPER...</div>`;
 
       try {
         const token = localStorage.getItem('xper_token');
@@ -710,10 +890,10 @@
         if (res.status === 402) {
           container.innerHTML = `
             <div class="p-10 text-center max-w-md mx-auto space-y-4">
-              <span class="font-mono text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded">TRIAL QUOTA REACHED</span>
-              <h3 class="font-head text-xl font-bold text-slate-900">Your 5 Free Questions Are Complete</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">${data.message}</p>
-              <button onclick="switchTab('upgrade')" class="bg-[#0A3622] text-white font-semibold px-5 py-2.5 rounded-lg text-xs">Activate 90% Discount Pass →</button>
+              <span class="font-mono text-xs font-bold text-[#9A6B19] bg-amber-50 border border-amber-200 px-2.5 py-1">TRIAL QUOTA REACHED</span>
+              <h3 class="font-display text-xl font-bold text-[#14110E]">Your 5 Free Questions Are Complete</h3>
+              <p class="text-xs text-stone-600 leading-relaxed">${data.message}</p>
+              <button onclick="switchTab('upgrade')" class="bg-[#14110E] text-white font-bold uppercase tracking-wider px-5 py-3 text-xs">Activate 90% Discount Pass →</button>
             </div>
           `;
           return;
@@ -753,7 +933,7 @@
     function renderWorkstation() {
       const container = document.getElementById('cbtContainer');
       if (!currentQuestions.length) {
-        container.innerHTML = `<div class="p-10 text-center text-xs text-slate-500">No questions available. Verify ALOC_API_KEY in Vercel settings.</div>`;
+        container.innerHTML = `<div class="p-10 text-center text-xs text-stone-500">No questions available. Verify ALOC_API_KEY in Vercel settings.</div>`;
         return;
       }
       const q = currentQuestions[currentIndex];
@@ -767,71 +947,71 @@
         currentQuestions.forEach((item, i) => { if (selectedAnswers[i] === item.answer) score++; });
         const pct = Math.round((score / currentQuestions.length) * 100);
         resultStrip = `
-          <div class="bg-[#0A3622] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span><strong>SESSION GRADED:</strong> Score <span class="font-mono font-bold text-amber-300">${score}/${currentQuestions.length} (${pct}%)</span></span>
-            <button onclick="loadQuestions()" class="bg-white text-slate-900 font-bold px-3 py-1 rounded">Load New Paper</button>
+          <div class="bg-[#14110E] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span><strong>SESSION GRADED:</strong> Score <span class="font-mono font-bold text-[#D49B35]">${score}/${currentQuestions.length} (${pct}%)</span></span>
+            <button onclick="loadQuestions()" class="bg-white text-[#14110E] font-bold px-3 py-1">Load New Paper</button>
           </div>
         `;
       }
 
       container.innerHTML = `
         ${resultStrip}
-        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="bg-[#FAF9F6] border-b border-stone-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex items-center gap-3">
-            <span class="font-mono font-bold text-slate-900">Q${currentIndex + 1} / ${currentQuestions.length}</span>
-            <span class="text-slate-300">|</span>
-            <span class="font-mono text-slate-500">${q.year}</span>
+            <span class="font-mono font-bold text-[#14110E]">Q${currentIndex + 1} / ${currentQuestions.length}</span>
+            <span class="text-stone-300">|</span>
+            <span class="font-mono text-stone-500">${q.year}</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="font-mono font-bold bg-white border border-slate-200 px-2.5 py-1 rounded text-slate-800">⏱ <span id="cbtTimer">${m}:${s}</span></span>
-            ${!isSubmitted ? `<button onclick="submitExam()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-3.5 py-1.5 rounded">Submit Paper</button>` : ''}
+            <span class="font-mono font-bold bg-white border border-stone-300 px-2.5 py-1 text-stone-900">⏱ <span id="cbtTimer">${m}:${s}</span></span>
+            ${!isSubmitted ? `<button onclick="submitExam()" class="bg-[#14110E] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-4 py-1.5">Submit Paper</button>` : ''}
           </div>
         </div>
         <div class="grid lg:grid-cols-12">
-          <div class="lg:col-span-8 p-6 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-slate-200">
-            <p class="text-base font-medium text-slate-900 leading-relaxed">${q.question}</p>
+          <div class="lg:col-span-8 p-6 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200">
+            <p class="text-base font-medium text-[#14110E] leading-relaxed">${q.question}</p>
             <div class="space-y-2.5">
               ${q.options.map((opt, idx) => {
                 const letter = ['A', 'B', 'C', 'D'][idx];
-                let boxCls = 'border border-slate-200 hover:border-slate-400 bg-white';
-                if (!isSubmitted && chosen === idx) boxCls = 'border-2 border-[#0A3622] bg-emerald-50/40';
+                let boxCls = 'border border-stone-200 hover:border-stone-500 bg-white';
+                if (!isSubmitted && chosen === idx) boxCls = 'border-2 border-[#14110E] bg-stone-50';
                 if (isSubmitted) {
-                  if (idx === q.answer) boxCls = 'border-2 border-emerald-600 bg-emerald-50';
-                  else if (chosen === idx) boxCls = 'border-2 border-red-500 bg-red-50';
+                  if (idx === q.answer) boxCls = 'border-2 border-emerald-700 bg-emerald-50';
+                  else if (chosen === idx) boxCls = 'border-2 border-red-600 bg-red-50';
                 }
                 return `
-                  <button onclick="selectOption(${idx})" ${isSubmitted ? 'disabled' : ''} class="w-full text-left rounded-lg p-3.5 flex items-start gap-3 transition ${boxCls}">
-                    <span class="kbd-chip ${chosen === idx ? '!bg-[#0A3622] !text-white !border-[#0A3622]' : ''}">${letter}</span>
-                    <span class="text-sm text-slate-800">${opt}</span>
+                  <button onclick="selectOption(${idx})" ${isSubmitted ? 'disabled' : ''} class="w-full text-left p-3.5 flex items-start gap-3 transition ${boxCls}">
+                    <span class="kbd-chip ${chosen === idx ? '!bg-[#14110E] !text-white !border-[#14110E]' : ''}">${letter}</span>
+                    <span class="text-sm text-stone-900">${opt}</span>
                   </button>
                 `;
               }).join('')}
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-100">
               <div class="flex items-center gap-2">
-                <button onclick="prevQuestion()" ${currentIndex === 0 ? 'disabled' : ''} class="border border-slate-200 px-3.5 py-2 rounded-lg text-xs font-semibold disabled:opacity-40 hover:bg-slate-50">← Prev</button>
-                <button onclick="nextQuestion()" ${currentIndex === currentQuestions.length - 1 ? 'disabled' : ''} class="border border-slate-200 px-3.5 py-2 rounded-lg text-xs font-semibold disabled:opacity-40 hover:bg-slate-50">Next →</button>
-                <button onclick="toggleFlag()" class="border border-slate-200 px-3 py-2 rounded-lg text-xs font-semibold ${flaggedQuestions[currentIndex] ? 'bg-amber-100 border-amber-300 text-amber-900' : 'text-slate-600 hover:bg-slate-50'}">
+                <button onclick="prevQuestion()" ${currentIndex === 0 ? 'disabled' : ''} class="border border-stone-300 px-3.5 py-2 text-xs font-semibold disabled:opacity-40 hover:bg-stone-50">← Prev</button>
+                <button onclick="nextQuestion()" ${currentIndex === currentQuestions.length - 1 ? 'disabled' : ''} class="border border-stone-300 px-3.5 py-2 text-xs font-semibold disabled:opacity-40 hover:bg-stone-50">Next →</button>
+                <button onclick="toggleFlag()" class="border border-stone-300 px-3 py-2 text-xs font-semibold ${flaggedQuestions[currentIndex] ? 'bg-amber-100 border-amber-400 text-amber-950' : 'text-stone-600 hover:bg-stone-50'}">
                   ${flaggedQuestions[currentIndex] ? 'Flagged' : 'Flag'}
                 </button>
               </div>
-              <button onclick="explainCurrent()" class="text-xs font-bold text-[#0A3622] hover:underline">Open Worked Solution →</button>
+              <button onclick="explainCurrent()" class="text-xs font-bold text-[#0E3B2C] underline">Open Worked Solution →</button>
             </div>
           </div>
-          <div class="lg:col-span-4 p-5 bg-slate-50/70 space-y-4">
-            <div class="font-mono text-[11px] font-bold uppercase text-slate-500">Question Matrix</div>
+          <div class="lg:col-span-4 p-5 bg-[#FAF9F6] space-y-4">
+            <div class="font-mono text-[11px] font-bold uppercase text-stone-500">Question Matrix</div>
             <div class="grid grid-cols-5 gap-1.5">
               ${currentQuestions.map((_, idx) => {
-                let cls = 'bg-white border border-slate-200 text-slate-700';
-                if (idx === currentIndex) cls = 'ring-2 ring-slate-900 font-bold bg-white';
+                let cls = 'bg-white border border-stone-300 text-stone-800';
+                if (idx === currentIndex) cls = 'ring-2 ring-[#14110E] font-bold bg-white';
                 if (isSubmitted) {
-                  cls = selectedAnswers[idx] === currentQuestions[idx].answer ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-red-500 text-white border-red-500';
+                  cls = selectedAnswers[idx] === currentQuestions[idx].answer ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-red-600 text-white border-red-600';
                 } else if (flaggedQuestions[idx]) {
-                  cls = 'bg-amber-300 text-slate-950 border-amber-400';
+                  cls = 'bg-amber-300 text-stone-950 border-amber-400';
                 } else if (selectedAnswers[idx] !== undefined) {
-                  cls = 'bg-[#0A3622] text-white border-[#0A3622]';
+                  cls = 'bg-[#14110E] text-white border-[#14110E]';
                 }
-                return `<button onclick="jumpTo(${idx})" class="font-mono text-xs h-8 rounded ${cls}">${idx + 1}</button>`;
+                return `<button onclick="jumpTo(${idx})" class="font-mono text-xs h-8 ${cls}">${idx + 1}</button>`;
               }).join('')}
             </div>
           </div>
