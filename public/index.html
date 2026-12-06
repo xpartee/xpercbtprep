@@ -1104,13 +1104,10 @@
 
       try {
         const token = localStorage.getItem('xper_token');
-        const res = await fetch(`/api/questions?subject=${subject}&type=${type}&count=10`, {
+        const res = await fetch(`/api/questions?subject=${subject}&type=${type}&count=10&_t=${Date.now()}`, {
+          cache: 'no-store',
           headers: { 'Authorization': `Bearer ${token}` }
         });
-        const res = await fetch(`/api/questions?subject=${subject}&type=${type}&count=10&_t=${Date.now()}`, {
-  cache: 'no-store',
-  headers: { 'Authorization': `Bearer ${token}` }
-});
 
         const data = await res.json();
 
