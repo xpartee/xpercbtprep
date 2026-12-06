@@ -1,39 +1,69 @@
-const { getAuthenticatedUser } = require('./_lib/security');
-
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  res.setHeader('Cache-Control', 'no-store');
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   try {
+    let getAuthenticatedUser = null;
+    try {
+      const sec = require('./_lib/security');
+      getAuthenticatedUser = sec.getAuthenticatedUser;
+    } catch (e) {
+      return res.status(500).json({ error: `Security module error: ${e.message}` });
+    }
+
     const user = await getAuthenticatedUser(req);
     if (!user) {
-      return res.status(401).json({ error: 'Please log in to use XperAI Tutor.' });
-    }
-    if (!user.isPro && (user.free_questions_used || 0) >= 5) {
-      return res.status(402).json({ error: 'FREE_TRIAL_EXHAUSTED' });
+      return res.status(401).json({ error: 'Please sign in to use the Question Tutor.' });
     }
 
-    const { prompt, subject } = req.body || {};
-    if (!prompt || String(prompt).trim().length < 3) {
-      return res.status(400).json({ error: 'Please enter a valid question.' });
+    const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
+    if (!apiKey) {
+      return res.status(500).json({ error: 'GEMINI_API_KEY is not set in Vercel Environment Variables.' });
     }
 
-    const systemInstruction = `You are XperAI, an expert Nigerian WAEC, JAMB (UTME), and NECO tutor. Explain concepts clearly, step-by-step, using Nigerian curriculum standards, formulas, and exam tips. Subject context: ${subject || 'General'}.`;
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const prompt = String(body.prompt || '').trim();
+    const subject = String(body.subject || 'General').trim();
 
-    const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [{ text: `${systemInstruction}\n\nStudent Question: ${prompt}` }]
-        }]
-      })
-    });
+    if (!prompt) {
+      return res.status(400).json({ error: 'Please enter a question or follow-up.' });
+    }
 
-    const gemData = await gemRes.json();
-    const reply = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || 'Unable to generate explanation right now.';
+    const systemInstruction = `You are a clear, accurate Nigerian WAEC, JAMB, and NECO exam tutor specializing in ${subject}. Break down the question step-by-step, clearly state the correct option and why it is right, and briefly explain why the other options are wrong.`;
+
+    const gemRes = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      }
+    );
+
+    const gemData = await gemRes.json().catch(() => ({}));
+    if (!gemRes.ok) {
+      const apiMsg = gemData?.error?.message || `Gemini request failed (${gemRes.status})`;
+      return res.status(502).json({ error: apiMsg });
+    }
+
+    const reply =
+      gemData?.candidates?.[0]?.content?.parts
+        ?.map(p => p.text || '')
+        .join('')
+        .trim() || 'Unable to generate explanation right now.';
+
     return res.status(200).json({ reply });
   } catch (err) {
-    return res.status(500).json({ error: err.message || 'AI Tutor error' });
+    return res.status(500).json({ error: err.message || 'Unable to generate explanation right now.' });
   }
 };
