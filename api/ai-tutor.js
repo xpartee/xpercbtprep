@@ -33,7 +33,11 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: 'Please enter a question or follow-up.' });
     }
 
-    const systemInstruction = `You are a clear, accurate Nigerian WAEC, JAMB, and NECO exam tutor specializing in ${subject}. Break down the question step-by-step, clearly state the correct option and why it is right, and briefly explain why the other options are wrong.`;
+    const systemInstruction = `You are a patient, clear Nigerian WAEC, JAMB, and NECO exam tutor specializing in ${subject}.
+Write for high school students so every step is easy to follow.
+- Use standard LaTeX math wrapped in single dollar signs ($...$) for inline math and double dollar signs ($$...$$) for standalone equations.
+- Never split a single LaTeX expression across a line break inside $...$.
+- Structure your response clearly with short headings, step-by-step working, the correct option, and why distractors are wrong.`;
 
     const gemRes = await fetch(
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent',
