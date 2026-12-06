@@ -1,0 +1,114 @@
+const { supabaseQuery, getAuthenticatedUser } = require('./_lib/security');
+
+const FREE_TRIAL_LIMIT = 5;
+
+const SUBJECT_MAP = {
+  mathematics: 'mathematics',
+  english: 'english',
+  physics: 'physics',
+  chemistry: 'chemistry',
+  biology: 'biology',
+  economics: 'economics',
+  government: 'government',
+  accounting: 'accounting',
+  commerce: 'commerce',
+  literature: 'englishlit',
+  crs: 'crk',
+  irs: 'irk',
+  civic: 'civiledu',
+  geography: 'geography',
+  agric: 'agric'
+};
+
+module.exports = async (req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+
+  try {
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({ error: 'Please create a free account or log in to practice.' });
+    }
+
+    const subject = String(req.query.subject || 'mathematics').toLowerCase();
+    const examType = String(req.query.type || 'utme').toLowerCase();
+    const requestedCount = Math.min(Number(req.query.count || 10), 40);
+
+    let allowedCount = requestedCount;
+    if (!user.isPro) {
+      const remaining = Math.max(0, FREE_TRIAL_LIMIT - (user.free_questions_used || 0));
+      if (remaining <= 0) {
+        return res.status(402).json({
+          error: 'FREE_TRIAL_EXHAUSTED',
+          message: 'Your 5 free trial questions are used up. Upgrade to Pro to unlock unlimited past questions!'
+        });
+      }
+      allowedCount = Math.min(requestedCount, remaining);
+    }
+
+    const alocSubject = SUBJECT_MAP[subject];
+    let questions = [];
+
+    if (alocSubject && process.env.ALOC_API_KEY) {
+      const url = `https://dev.aloc.com.ng/api/v2/m?subject=${alocSubject}&type=${examType}`;
+      const alocRes = await fetch(url, {
+        headers: {
+          'AccessToken': process.env.ALOC_API_KEY,
+          'Accept': 'application/json'
+        }
+      });
+      const alocData = await alocRes.json();
+      const rawList = Array.isArray(alocData?.data) ? alocData.data : [];
+
+      questions = rawList.slice(0, allowedCount).map((item, idx) => {
+        const opts = [
+          item.option?.a || 'Option A',
+          item.option?.b || 'Option B',
+          item.option?.c || 'Option C',
+          item.option?.d || 'Option D'
+        ];
+        const ansLetter = String(item.answer || 'a').toLowerCase().trim();
+        const ansIdx = ['a', 'b', 'c', 'd'].indexOf(ansLetter);
+        return {
+          id: item.id || `${subject}-${idx}`,
+          year: `${examType.toUpperCase()} ${item.examyear || 'Past Q'}`,
+          question: item.question,
+          options: opts,
+          answer: ansIdx >= 0 ? ansIdx : 0,
+          solution: item.solution || ''
+        };
+      });
+    }
+
+    // If subject isn't in ALOC (e.g., Fisheries, Animal Husbandry, Marketing, Data Processing), generate via Gemini
+    if (questions.length === 0 && process.env.GEMINI_API_KEY) {
+      const prompt = `Generate ${allowedCount} authentic Nigerian ${examType.toUpperCase()} multiple-choice past questions for the subject "${subject}". Return ONLY a valid JSON array where each object has: "year" (string, e.g. "${examType.toUpperCase()} Curriculum"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (short step-by-step explanation). No markdown formatting.`;
+      const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const gemData = await gemRes.json();
+      const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const cleaned = rawText.replace(/```json|```/g, '').trim();
+      questions = JSON.parse(cleaned);
+    }
+
+    // Deduct free trial usage on the server if user is not Pro
+    let updatedUsed = user.free_questions_used || 0;
+    if (!user.isPro && questions.length > 0) {
+      updatedUsed += questions.length;
+      await supabaseQuery(`users?id=eq.${user.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ free_questions_used: updatedUsed })
+      });
+    }
+
+    return res.status(200).json({
+      questions,
+      free_questions_used: updatedUsed,
+      isPro: user.isPro
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Could not load questions' });
+  }
+};
