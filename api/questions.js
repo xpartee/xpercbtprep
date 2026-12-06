@@ -142,10 +142,23 @@ function mapAlocItems(rawList, subject, rawExamType, allowedCount) {
       const rawAns = String(item.correct_answer || item.answer || 'a').toLowerCase().trim();
       const ansIdx = ['a', 'b', 'c', 'd'].indexOf(rawAns);
 
+      const rawImg =
+        item.image ||
+        item.img ||
+        item.diagram ||
+        item.question_image ||
+        item.image_url ||
+        '';
+      const cleanImg =
+        typeof rawImg === 'string' && /^https?:\/\//i.test(rawImg.trim())
+          ? rawImg.trim()
+          : '';
+
       return {
         id: item.id || `${subject}-${idx}`,
-        year: `${(item.exam_type || item.examType || rawExamType).toUpperCase()} ${item.year || item.examyear || 'Past Q'}`,
+        year: `${(item.exam_type \vert{}\vert{} item.examType \vert{}\vert{} rawExamType).toUpperCase()}${item.year || item.examyear || 'Past Q'}`,
         question: item.text || item.question || '',
+        image: cleanImg,
         options: opts,
         answer: ansIdx >= 0 ? ansIdx : 0,
         solution: item.explanation || item.solution || ''
@@ -192,12 +205,10 @@ module.exports = async (req, res) => {
       geminiMessage: null
     };
 
-    // 1. ALOC Station v1 (Official parameters: limit <= 15, random=true)
     if (process.env.ALOC_API_KEY) {
       let alocResult = await fetchAlocQuestions(alocSubject, stationExamType, 15);
       let rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
 
-      // If no questions for that specific examType (e.g. NECO on a niche subject), retry subject across all exam types
       if (alocResult.ok && rawList.length === 0) {
         alocResult = await fetchAlocQuestions(alocSubject, '', 15);
         rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
@@ -219,10 +230,9 @@ module.exports = async (req, res) => {
       }
     }
 
-    // 2. Gemini Backup (for subjects not in ALOC or if ALOC quota is reached)
     if (questions.length === 0 && process.env.GEMINI_API_KEY) {
       const seed = Math.floor(Math.random() * 100000);
-      const prompt = `Generate ${allowedCount} authentic, exam-standard Nigerian ${rawExamType.toUpperCase()} objective past questions for "${subject}" (seed ${seed}). Return ONLY a valid JSON array where each item has: "year" (e.g. "${rawExamType.toUpperCase()} Practice"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (clear step-by-step explanation). No markdown.`;
+      const prompt = `Generate ${allowedCount} authentic, exam-standard Nigerian${rawExamType.toUpperCase()} objective past questions for "${subject}" (seed ${seed}). Return ONLY a valid JSON array where each item has: "year" (e.g. "${rawExamType.toUpperCase()} Practice"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (clear step-by-step explanation). No markdown.`;
 
       const gemRes = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY.trim())}`,
@@ -249,18 +259,9 @@ module.exports = async (req, res) => {
       }
     }
 
-    // 3. Return clear diagnostic error instead of fake sample questions if both failed
     if (questions.length === 0) {
       return res.status(502).json({
-        error: `Could not fetch real questions. ALOC: ${debug.alocMessage || 'No key'} | Gemini: ${debug.geminiMessage || 'No key'}`,
-        debug
-      });
-    }
-
-    let updatedUsed = user.free_questions_used || 0;
-    if (!user.isPro && questions.length > 0) {
-      updatedUsed += questions.length;
-      await supabaseQuery(`users?id=eq.${user.id}`, {
+        error: `Could not fetch real questions. ALOC: ${debug.alocMessage || 'No key'} | Gemini: ${debug.geminiMessage \vert{}\vert{} 'No key'}`, debug }); }  let updatedUsed = user.free_questions_used \vert{}\vert{} 0; if (!user.isPro && questions.length > 0) { updatedUsed += questions.length; await supabaseQuery(`users?id=eq.${user.id}`, {
         method: 'PATCH',
         body: JSON.stringify({ free_questions_used: updatedUsed })
       });
