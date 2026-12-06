@@ -1,13 +1,26 @@
 const { supabaseQuery, getAuthenticatedUser } = require('./_lib/security');
 
+const DEFAULT_ADMIN_EMAIL = 'mailsforxparte@gmail.com';
+
+function isAdminEmail(email) {
+  const normalized = String(email || '').trim().toLowerCase();
+  if (!normalized) return false;
+
+  const envAdmins = String(process.env.ADMIN_EMAIL || '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+
+  return normalized === DEFAULT_ADMIN_EMAIL || envAdmins.includes(normalized);
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
 
   try {
     const user = await getAuthenticatedUser(req);
-    const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 
-    if (!user || !adminEmail || user.email.toLowerCase() !== adminEmail) {
+    if (!user || !isAdminEmail(user.email)) {
       return res.status(403).json({ error: 'Forbidden: Owner access only.' });
     }
 
