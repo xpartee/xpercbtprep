@@ -6,6 +6,19 @@
   <title>XperCBTprep — National WAEC, JAMB & NECO Examination Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -932,6 +945,67 @@
 
     const USER_CACHE_KEY = 'xper_user_cache';
 
+    function escapeHtmlText(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatInlineMarkdown(text) {
+      return text
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 bg-stone-200/80 text-stone-900 text-[11px]">$1</code>');
+    }
+
+    function formatRichMathHtml(rawText) {
+      const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+      const blocks = [];
+      let listItems = [];
+
+      const flushList = () => {
+        if (listItems.length) {
+          blocks.push(`<ul class="list-disc pl-5 space-y-1.5 my-2">${listItems.join('')}</ul>`);
+          listItems = [];
+        }
+      };
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          flushList();
+          continue;
+        }
+
+        const headingMatch = trimmed.match(/^#{1,4}\s*(.+)$/);
+        if (headingMatch) {
+          flushList();
+          const cleanHeading = headingMatch[1].replace(/^\*\*|\*\*$/g, '').trim();
+          blocks.push(`<div class="font-display font-bold text-sm text-[#110F0D] mt-3 mb-1">${formatInlineMarkdown(escapeHtmlText(cleanHeading))}</div>`);
+          continue;
+        }
+
+        const bulletMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+        if (bulletMatch) {
+          listItems.push(`<li>${formatInlineMarkdown(escapeHtmlText(bulletMatch[1]))}</li>`);
+          continue;
+        }
+
+        flushList();
+        blocks.push(`<p class="leading-relaxed my-1.5">${formatInlineMarkdown(escapeHtmlText(trimmed))}</p>`);
+      }
+
+      flushList();
+      return blocks.join('');
+    }
+
+    function typesetMath(targetEl) {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        const targets = targetEl ? [targetEl] : undefined;
+        window.MathJax.typesetPromise(targets).catch(() => {});
+      }
+    }
+
     function renderLandingSubjects(streamFilter = 'all') {
       const grid = document.getElementById('landingSubjectGrid');
       if (!grid) return;
@@ -1165,6 +1239,8 @@
       const activeSubj = currentQuestions[currentIndex]?.subject || document.getElementById('subjectSelect').value;
       document.getElementById('tutorSubjectLabel').textContent = activeSubj;
       if (tab === 'admin') loadAdminData();
+      if (tab === 'tutor') renderTutorChat();
+      if (tab === 'cbt' && currentQuestions.length) typesetMath(document.getElementById('cbtContainer'));
     }
 
     async function loadAdminData() {
@@ -1407,6 +1483,13 @@
         `;
       }
 
+      const solutionBoxHtml = isSubmitted && q.solution
+        ? `<div class="bg-emerald-50/70 border border-emerald-200 p-4 text-xs text-stone-900 space-y-1">
+             <div class="font-mono text-[10px] font-bold uppercase text-[#0E3B2C]">Worked Solution</div>
+             <div>${formatRichMathHtml(q.solution)}</div>
+           </div>`
+        : '';
+
       container.innerHTML = `
         ${resultStrip}
         <div class="bg-[#FAF9F6] border-b border-stone-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -1414,7 +1497,7 @@
             <span class="font-mono font-bold text-[#110F0D]">Q${currentIndex + 1} / ${currentQuestions.length}</span>
             ${subjBadge}
             ${roomBadge}
-            <span class="font-mono text-stone-500">${q.year}</span>
+            <span class="font-mono text-stone-500">${escapeHtmlText(q.year)}</span>
           </div>
           <div class="flex items-center gap-3">
             <span class="font-mono font-bold bg-white border border-stone-300 px-2.5 py-1 text-stone-900">⏱ <span id="cbtTimer">${m}:${s}</span></span>
@@ -1424,7 +1507,7 @@
         <div class="grid lg:grid-cols-12">
           <div class="lg:col-span-8 p-6 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200">
             ${visualHtml}
-            <p class="text-base font-medium text-[#110F0D] leading-relaxed">${q.question}</p>
+            <div class="text-base font-medium text-[#110F0D] leading-relaxed">${formatRichMathHtml(q.question)}</div>
             <div class="space-y-2.5">
               ${q.options.map((opt, idx) => {
                 const letter = ['A', 'B', 'C', 'D'][idx];
@@ -1437,11 +1520,12 @@
                 return `
                   <button onclick="selectOption(${idx})" ${isSubmitted ? 'disabled' : ''} class="w-full text-left p-3.5 flex items-start gap-3 transition ${boxCls}">
                     <span class="kbd-chip ${chosen === idx ? '!bg-[#110F0D] !text-white !border-[#110F0D]' : ''}">${letter}</span>
-                    <span class="text-sm text-stone-900">${opt}</span>
+                    <span class="text-sm text-stone-900">${formatInlineMarkdown(escapeHtmlText(opt))}</span>
                   </button>
                 `;
               }).join('')}
             </div>
+            ${solutionBoxHtml}
             <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-100">
               <div class="flex items-center gap-2">
                 <button onclick="prevQuestion()" ${currentIndex === 0 ? 'disabled' : ''} class="border border-stone-300 px-3.5 py-2 text-xs font-semibold disabled:opacity-40 hover:bg-stone-50">← Prev</button>
@@ -1472,6 +1556,8 @@
           </div>
         </div>
       `;
+
+      typesetMath(container);
     }
 
     function selectOption(idx) { if (!isSubmitted) { selectedAnswers[currentIndex] = idx; renderWorkstation(); } }
@@ -1507,13 +1593,19 @@
         box.innerHTML = `<div class="text-stone-500">Paste a question below or tap <strong>Ask Tutor About Question</strong> inside a paper to start an interactive conversation.</div>`;
         return;
       }
-      box.innerHTML = tutorMessages.map(m => `
-        <div class="p-3 border ${m.role === 'user' ? 'bg-white border-stone-300 text-[#110F0D]' : 'bg-emerald-50/70 border-emerald-200 text-stone-900'} space-y-1">
-          <div class="font-mono text-[10px] font-bold uppercase ${m.role === 'user' ? 'text-stone-500' : 'text-[#0E3B2C]'}">${m.role === 'user' ? 'Candidate' : 'Tutor'}</div>
-          <div class="whitespace-pre-line leading-relaxed">${m.text}</div>
-        </div>
-      `).join('');
+      box.innerHTML = tutorMessages.map(m => {
+        const bodyHtml = m.role === 'assistant'
+          ? formatRichMathHtml(m.text)
+          : `<div class="whitespace-pre-line leading-relaxed">${escapeHtmlText(m.text)}</div>`;
+        return `
+          <div class="p-3.5 border ${m.role === 'user' ? 'bg-white border-stone-300 text-[#110F0D]' : 'bg-emerald-50/70 border-emerald-200 text-stone-900'} space-y-1">
+            <div class="font-mono text-[10px] font-bold uppercase ${m.role === 'user' ? 'text-stone-500' : 'text-[#0E3B2C]'}">${m.role === 'user' ? 'Candidate' : 'Tutor'}</div>
+            <div class="tutor-message-body">${bodyHtml}</div>
+          </div>
+        `;
+      }).join('');
       box.scrollTop = box.scrollHeight;
+      typesetMath(box);
     }
 
     function clearTutorChat() {
