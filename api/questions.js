@@ -140,6 +140,15 @@ module.exports = async (req, res) => {
 
     const alocSubject = SUBJECT_MAP[subject];
     let questions = [];
+    let sourceUsed = 'fallback';
+    const debug = {
+      hasAlocKey: Boolean(process.env.ALOC_API_KEY),
+      hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
+      alocStatus: null,
+      alocMessage: null,
+      geminiStatus: null,
+      geminiMessage: null
+    };
 
     if (alocSubject && process.env.ALOC_API_KEY) {
       const url = `https://dev.aloc.com.ng/api/v2/m?subject=${encodeURIComponent(alocSubject)}&type=${encodeURIComponent(examType)}`;
@@ -149,10 +158,15 @@ module.exports = async (req, res) => {
           'Accept': 'application/json'
         }
       });
-      if (alocRes.ok) {
-        const alocData = await alocRes.json();
+      debug.alocStatus = alocRes.status;
+      const alocData = await alocRes.json().catch(() => ({}));
+      if (!alocRes.ok) {
+        debug.alocMessage = alocData?.message || alocData?.error || `HTTP ${alocRes.status}`;
+      } else {
         const rawList = Array.isArray(alocData?.data) ? alocData.data : [];
-
+        if (rawList.length === 0) {
+          debug.alocMessage = alocData?.message || 'Empty data array returned';
+        }
         questions = rawList.slice(0, allowedCount).map((item, idx) => {
           const opts = [
             item.option?.a || 'Option A',
@@ -171,6 +185,7 @@ module.exports = async (req, res) => {
             solution: item.solution || ''
           };
         });
+        if (questions.length > 0) sourceUsed = 'aloc';
       }
     }
 
@@ -180,14 +195,25 @@ module.exports = async (req, res) => {
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': process.env.GEMINI_API_KEY
+          },
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         }
       );
-      if (gemRes.ok) {
-        const gemData = await gemRes.json();
+      debug.geminiStatus = gemRes.status;
+      const gemData = await gemRes.json().catch(() => ({}));
+      if (!gemRes.ok) {
+        debug.geminiMessage = gemData?.error?.message || `HTTP ${gemRes.status}`;
+      } else {
         const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
         questions = parseGeminiJson(rawText).slice(0, allowedCount);
+        if (questions.length > 0) {
+          sourceUsed = 'gemini';
+        } else {
+          debug.geminiMessage = 'Could not parse JSON array from Gemini response';
+        }
       }
     }
 
@@ -207,7 +233,9 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       questions,
       free_questions_used: updatedUsed,
-      isPro: user.isPro
+      isPro: user.isPro,
+      source: sourceUsed,
+      debug
     });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Could not load questions' });
