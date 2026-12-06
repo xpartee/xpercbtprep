@@ -191,7 +191,7 @@
           </h1>
 
           <p class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
-            Practice 13,800+ verified past questions across 20 subjects, from Sciences and Financial Accounting to Marketing, Animal Husbandry, and Fisheries, with instant worked solutions.
+            Practice 13,800+ verified past questions across 20 subjects, from Sciences and Financial Accounting to Marketing, Animal Husbandry, and Fisheries, with instant worked solutions and a dedicated Diagram & Set Studio.
           </p>
 
           <div class="flex flex-wrap items-center gap-6 pt-2">
@@ -402,6 +402,9 @@
           <button onclick="switchTab('cbt')" id="tabBtn-cbt" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold bg-white text-[#110F0D] whitespace-nowrap">
             <span>CBT Exam Room</span>
           </button>
+          <button onclick="switchTab('diagrams')" id="tabBtn-diagrams" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap">
+            <span>Diagram & Set Studio</span>
+          </button>
           <button onclick="switchTab('tutor')" id="tabBtn-tutor" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap">
             <span>Worked Solution Desk</span>
           </button>
@@ -444,7 +447,7 @@
         </div>
       </header>
 
-      <!-- TAB 1: CBT EXAM ROOM -->
+      <!-- TAB 1: CBT EXAM ROOM (Filtered Clean Questions) -->
       <div id="panel-cbt" class="p-4 sm:p-6 space-y-5 max-w-6xl w-full mx-auto">
         <div class="bg-white border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
@@ -494,15 +497,62 @@
 
         <div id="cbtContainer" class="bg-white border border-stone-200 overflow-hidden">
           <div class="p-12 sm:p-16 text-center max-w-md mx-auto space-y-4">
-            <div class="font-mono text-xs font-bold text-[#0E3B2C] bg-emerald-50 border border-emerald-200 inline-block px-3 py-1">STANDBY</div>
+            <div class="font-mono text-xs font-bold text-[#0E3B2C] bg-emerald-50 border border-emerald-200 inline-block px-3 py-1">CLEAN PAPER MODE</div>
             <h3 class="font-display text-xl font-bold text-[#110F0D]">Select Subject & Load Paper</h3>
-            <p class="text-xs text-stone-500 leading-relaxed">Choose an examination board and subject from the toolbar above to fetch verified past questions.</p>
+            <p class="text-xs text-stone-500 leading-relaxed">Questions missing external diagrams are automatically filtered out here. Need Venn diagrams or visual figures? Open <strong>Diagram & Set Studio</strong>.</p>
             <button onclick="loadQuestions()" class="bg-[#110F0D] text-white font-bold uppercase tracking-wider px-6 py-3 text-xs">Start First Paper</button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: WORKED SOLUTION DESK -->
+      <!-- TAB 2: DEDICATED DIAGRAM & SET STUDIO (Gemini SVG Diagrams) -->
+      <div id="panel-diagrams" class="hidden p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-5">
+        <div class="bg-[#110F0D] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="font-mono text-[11px] font-bold text-[#D49B35] uppercase">GEMINI VISUAL GENERATOR</span>
+            <h2 class="font-display text-2xl font-bold mt-1">Diagram & Set Studio</h2>
+            <p class="text-xs text-stone-300 mt-1">Practice sets, Venn diagrams, triangles, graphs, and visual exam problems with generated diagrams.</p>
+          </div>
+          <button onclick="generateDiagramQuestion()" class="bg-[#D49B35] hover:bg-[#c28b29] text-[#110F0D] font-bold uppercase tracking-wider px-5 py-3 text-xs shrink-0">
+            Generate Diagram Question
+          </button>
+        </div>
+
+        <div class="bg-white border border-stone-200 p-4 flex flex-wrap items-center gap-3">
+          <select id="diagExamSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+            <option value="utme">JAMB (UTME)</option>
+            <option value="wassce">WAEC (WASSCE)</option>
+            <option value="neco">NECO (SSCE)</option>
+          </select>
+
+          <select id="diagSubjectSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+            <option value="mathematics">Mathematics</option>
+            <option value="further_mathematics">Further Mathematics</option>
+            <option value="physics">Physics</option>
+            <option value="chemistry">Chemistry</option>
+            <option value="biology">Biology</option>
+            <option value="geography">Geography</option>
+          </select>
+
+          <select id="diagTopicSelect" class="bg-[#FAF9F6] border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-900">
+            <option value="Sets & 2/3-Circle Venn Diagrams">Sets & Venn Diagrams</option>
+            <option value="Geometry, Angles & Mensuration">Geometry & Mensuration</option>
+            <option value="Coordinate Graphs & Curves">Graphs & Functions</option>
+            <option value="Forces, Circuits & Ray Diagrams">Physics Diagrams & Circuits</option>
+            <option value="Map Reading & Landforms">Geography Diagrams & Maps</option>
+          </select>
+        </div>
+
+        <div id="diagramStudioContainer" class="bg-white border border-stone-200 p-6 sm:p-8">
+          <div class="text-center max-w-md mx-auto py-8 space-y-3">
+            <div class="font-mono text-xs font-bold text-[#9A6B19] bg-amber-50 border border-amber-200 inline-block px-3 py-1">VISUAL SET & DIAGRAM LAB</div>
+            <h3 class="font-display text-xl font-bold text-[#110F0D]">Generate a Diagram Problem</h3>
+            <p class="text-xs text-stone-500 leading-relaxed">Pick a visual topic like <strong>Sets & Venn Diagrams</strong> and tap <strong>Generate Diagram Question</strong> to get a diagram, options, and worked solution.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: WORKED SOLUTION DESK -->
       <div id="panel-tutor" class="hidden p-4 sm:p-6 max-w-4xl w-full mx-auto space-y-5">
         <div class="bg-white border border-stone-200 p-6 space-y-4">
           <div class="border-b border-stone-200 pb-3">
@@ -518,7 +568,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: 90% SUBSIDY UPGRADE -->
+      <!-- TAB 4: 90% SUBSIDY UPGRADE -->
       <div id="panel-upgrade" class="hidden p-4 sm:p-6 max-w-4xl w-full mx-auto space-y-5">
         <div class="bg-[#110F0D] text-white p-6">
           <span class="font-mono text-[11px] font-bold text-[#D49B35]">90% EXAM SEASON SUBSIDY APPLIED</span>
@@ -567,7 +617,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: OWNER ADMIN CONSOLE -->
+      <!-- TAB 5: OWNER ADMIN CONSOLE -->
       <div id="panel-admin" class="hidden p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -869,6 +919,9 @@
     let secondsRemaining = 600;
     let paystackPublicKey = '';
     let adminUsersCache = [];
+    let activeDiagramItem = null;
+    let diagramChosenIdx = null;
+    let diagramRevealed = false;
 
     function setBootOverlay(visible) {
       const overlay = document.getElementById('authBootOverlay');
@@ -986,7 +1039,7 @@
     }
 
     function switchTab(tab) {
-      ['cbt', 'tutor', 'upgrade', 'admin'].forEach(t => {
+      ['cbt', 'diagrams', 'tutor', 'upgrade', 'admin'].forEach(t => {
         const panel = document.getElementById(`panel-${t}`);
         if (panel) panel.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tabBtn-${t}`);
@@ -999,10 +1052,132 @@
           btn.className = 'ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap';
         }
       });
-      const titles = { cbt: 'CBT Exam Room', tutor: 'Worked Solution Desk', upgrade: '90% Subsidy Upgrade', admin: 'Owner Admin Console' };
+      const titles = {
+        cbt: 'CBT Exam Room',
+        diagrams: 'Diagram & Set Studio',
+        tutor: 'Worked Solution Desk',
+        upgrade: '90% Subsidy Upgrade',
+        admin: 'Owner Admin Console'
+      };
       document.getElementById('wsBreadcrumb').textContent = titles[tab];
       document.getElementById('tutorSubjectLabel').textContent = document.getElementById('subjectSelect').value;
       if (tab === 'admin') loadAdminData();
+    }
+
+    async function generateDiagramQuestion() {
+      const type = document.getElementById('diagExamSelect').value;
+      const subject = document.getElementById('diagSubjectSelect').value;
+      const topic = document.getElementById('diagTopicSelect').value;
+      const box = document.getElementById('diagramStudioContainer');
+
+      box.innerHTML = `<div class="py-12 text-center font-mono text-xs text-stone-500">GENERATING ${topic.toUpperCase()} DIAGRAM & QUESTION...</div>`;
+
+      try {
+        const token = localStorage.getItem('xper_token');
+        const res = await fetch(
+          `/api/questions?mode=diagram&type=${encodeURIComponent(type)}&subject=${encodeURIComponent(subject)}&topic=${encodeURIComponent(topic)}&_t=${Date.now()}`,
+          {
+            cache: 'no-store',
+            headers: { 'Authorization': `Bearer ${token}` }
+          }
+        );
+
+        const data = await res.json();
+
+        if (res.status === 402) {
+          box.innerHTML = `
+            <div class="p-8 text-center max-w-md mx-auto space-y-4">
+              <span class="font-mono text-xs font-bold text-[#9A6B19] bg-amber-50 border border-amber-200 px-2.5 py-1">TRIAL QUOTA REACHED</span>
+              <h3 class="font-display text-xl font-bold text-[#110F0D]">Your 5 Free Questions Are Complete</h3>
+              <p class="text-xs text-stone-600 leading-relaxed">${data.message}</p>
+              <button onclick="switchTab('upgrade')" class="bg-[#110F0D] text-white font-bold uppercase tracking-wider px-5 py-3 text-xs">Activate 90% Discount Pass →</button>
+            </div>
+          `;
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || 'Could not generate diagram question');
+
+        activeDiagramItem = data.diagramQuestion;
+        diagramChosenIdx = null;
+        diagramRevealed = false;
+
+        if (currentUser && typeof data.free_questions_used === 'number') {
+          currentUser.free_questions_used = data.free_questions_used;
+          renderWorkspaceUI(currentUser);
+        }
+
+        renderDiagramQuestionCard();
+      } catch (err) {
+        box.innerHTML = `<div class="p-8 text-center text-xs text-red-600 font-medium">${err.message}</div>`;
+      }
+    }
+
+    function selectDiagramOption(idx) {
+      if (diagramRevealed) return;
+      diagramChosenIdx = idx;
+      renderDiagramQuestionCard();
+    }
+
+    function revealDiagramSolution() {
+      diagramRevealed = true;
+      renderDiagramQuestionCard();
+    }
+
+    function renderDiagramQuestionCard() {
+      const box = document.getElementById('diagramStudioContainer');
+      const item = activeDiagramItem;
+      if (!item) return;
+
+      const solHtml = diagramRevealed
+        ? `<div class="bg-[#FAF9F6] border border-stone-200 p-4 space-y-2 text-xs text-stone-800 leading-relaxed">
+             <div class="font-mono font-bold text-[#0E3B2C] uppercase">Correct Answer: ${['A', 'B', 'C', 'D'][item.answer] || 'A'}</div>
+             <div class="whitespace-pre-line">${item.solution || 'No extra steps provided.'}</div>
+           </div>`
+        : '';
+
+      box.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3 text-xs">
+            <span class="font-mono font-bold text-[#110F0D]">${item.year} • ${item.topic}</span>
+            <button onclick="generateDiagramQuestion()" class="font-mono font-bold text-[#9A6B19] hover:underline">↻ Next Diagram</button>
+          </div>
+
+          <div class="bg-[#FAF9F6] border border-stone-200 p-4 flex items-center justify-center overflow-x-auto">
+            <div class="w-full max-w-md flex justify-center">${item.svg}</div>
+          </div>
+
+          <p class="text-base font-medium text-[#110F0D] leading-relaxed">${item.question}</p>
+
+          <div class="space-y-2.5">
+            ${item.options.map((opt, idx) => {
+              const letter = ['A', 'B', 'C', 'D'][idx];
+              let cls = 'border border-stone-200 hover:border-stone-500 bg-white';
+              if (!diagramRevealed && diagramChosenIdx === idx) cls = 'border-2 border-[#110F0D] bg-stone-50';
+              if (diagramRevealed) {
+                if (idx === item.answer) cls = 'border-2 border-emerald-700 bg-emerald-50';
+                else if (diagramChosenIdx === idx) cls = 'border-2 border-red-600 bg-red-50';
+              }
+              return `
+                <button onclick="selectDiagramOption(${idx})" ${diagramRevealed ? 'disabled' : ''} class="w-full text-left p-3.5 flex items-start gap-3 transition ${cls}">
+                  <span class="kbd-chip ${diagramChosenIdx === idx ? '!bg-[#110F0D] !text-white !border-[#110F0D]' : ''}">${letter}</span>
+                  <span class="text-sm text-stone-900">${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button onclick="revealDiagramSolution()" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-5 py-2.5 text-xs">
+              Check Answer & Worked Solution
+            </button>
+            <button onclick="generateDiagramQuestion()" class="border border-stone-300 hover:bg-stone-50 text-stone-800 font-semibold px-4 py-2.5 text-xs">
+              Generate Another Diagram →
+            </button>
+          </div>
+
+          ${solHtml}
+        </div>
+      `;
     }
 
     async function loadAdminData() {
@@ -1124,7 +1299,7 @@
 
       try {
         const token = localStorage.getItem('xper_token');
-        const res = await fetch(`/api/questions?subject=${encodeURIComponent(subject)}&type=${encodeURIComponent(type)}&count=10&_t=${Date.now()}`, {
+        const res = await fetch(`/api/questions?mode=standard&subject=${encodeURIComponent(subject)}&type=${encodeURIComponent(type)}&count=10&_t=${Date.now()}`, {
           cache: 'no-store',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -1179,7 +1354,7 @@
     function renderWorkstation() {
       const container = document.getElementById('cbtContainer');
       if (!currentQuestions.length) {
-        container.innerHTML = `<div class="p-10 text-center text-xs text-stone-500">No questions returned. Check ALOC_API_KEY and GEMINI_API_KEY in Vercel Environment Variables.</div>`;
+        container.innerHTML = `<div class="p-10 text-center text-xs text-stone-500">No clean questions returned. Try another subject or check Diagram & Set Studio.</div>`;
         return;
       }
       const q = currentQuestions[currentIndex];
@@ -1187,15 +1362,11 @@
       const m = String(Math.floor(secondsRemaining / 60)).padStart(2, '0');
       const s = String(secondsRemaining % 60).padStart(2, '0');
 
-      const mentionsDiagram = /\b(diagram|venn|figure|graph|chart|drawing|sketch|illustration)\b/i.test(q.question || '');
-      const diagramHtml = q.image
-        ? `<div class="bg-[#FAF9F6] border border-stone-200 p-3 flex justify-center">
-             <img src="${q.image}" alt="Question diagram" onerror="this.parentElement.innerHTML='<span class=\\'font-mono text-xs text-amber-800\\'>Diagram image unavailable from source — tap Get Solution & Breakdown for help.</span>'" class="max-h-64 w-auto object-contain" />
-           </div>`
-        : mentionsDiagram
-          ? `<div class="bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
-               <span><strong>Note:</strong> This past-question record did not include a diagram image from the question bank.</span>
-               <button type="button" onclick="explainCurrent()" class="font-bold underline text-[#0E3B2C]">Get Solution & Breakdown →</button>
+      const visualHtml = q.svg
+        ? `<div class="bg-[#FAF9F6] border border-stone-200 p-3 flex justify-center overflow-x-auto">${q.svg}</div>`
+        : q.image
+          ? `<div class="bg-[#FAF9F6] border border-stone-200 p-3 flex justify-center">
+               <img src="${q.image}" alt="Question diagram" onerror="this.parentElement.remove()" class="max-h-64 w-auto object-contain" />
              </div>`
           : '';
 
@@ -1227,7 +1398,7 @@
         </div>
         <div class="grid lg:grid-cols-12">
           <div class="lg:col-span-8 p-6 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200">
-            ${diagramHtml}
+            ${visualHtml}
             <p class="text-base font-medium text-[#110F0D] leading-relaxed">${q.question}</p>
             <div class="space-y-2.5">
               ${q.options.map((opt, idx) => {
