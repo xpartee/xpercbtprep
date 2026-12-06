@@ -3,37 +3,74 @@ const { supabaseQuery, getAuthenticatedUser } = require('./_lib/security');
 const FREE_TRIAL_LIMIT = 5;
 
 const SUBJECT_MAP = {
+  // Mathematics & English
   mathematics: 'mathematics',
   maths: 'mathematics',
+  mth: 'mathematics',
   english: 'english',
+  'use of english': 'english',
+  'use-of-english': 'english',
   'english language': 'english',
+  eng: 'english',
+
+  // Core Sciences
   physics: 'physics',
+  phy: 'physics',
   chemistry: 'chemistry',
+  chm: 'chemistry',
   biology: 'biology',
-  economics: 'economics',
-  government: 'government',
-  accounting: 'accounting',
-  'principles of accounts': 'accounting',
-  commerce: 'commerce',
-  literature: 'englishlit',
-  'literature in english': 'englishlit',
-  crs: 'crk',
-  'christian religious studies': 'crk',
-  irs: 'irk',
-  'islamic religious studies': 'irk',
-  civic: 'civiledu',
-  'civic education': 'civiledu',
-  geography: 'geography',
-  agric: 'agric',
-  'agricultural science': 'agric',
+  bio: 'biology',
   'further mathematics': 'furthermaths',
+  'further-mathematics': 'furthermaths',
   'further maths': 'furthermaths',
-  'data processing': 'dataprocessing',
+  fmt: 'furthermaths',
+  'agricultural science': 'agric',
+  'agricultural-science': 'agric',
+  agric: 'agric',
+  agr: 'agric',
+
+  // Commercial & Social Sciences
+  'financial accounting': 'accounting',
+  'financial-accounting': 'accounting',
+  accounting: 'accounting',
+  acc: 'accounting',
+  commerce: 'commerce',
+  com: 'commerce',
+  economics: 'economics',
+  eco: 'economics',
   marketing: 'marketing',
+  mkt: 'marketing',
+  government: 'government',
+  gov: 'government',
+  'civic education': 'civiledu',
+  'civic-education': 'civiledu',
+  civic: 'civiledu',
+  civ: 'civiledu',
+  geography: 'geography',
+  geo: 'geography',
+
+  // Arts & Humanities
+  'literature-in-english': 'englishlit',
+  'literature in english': 'englishlit',
+  literature: 'englishlit',
+  lit: 'englishlit',
+  'christian religious studies': 'crk',
+  'christian-religious-studies': 'crk',
+  crs: 'crk',
+  'islamic religious studies': 'irk',
+  'islamic-religious-studies': 'irk',
+  irs: 'irk',
+
+  // Trade / Vocational Subjects (Gemini fallback when not in ALOC)
   'animal husbandry': 'animalhusbandry',
+  'animal-husbandry': 'animalhusbandry',
+  anh: 'animalhusbandry',
   fisheries: 'fisheries',
-  'fish': 'fisheries',
-  'home economics': 'homeeconomics'
+  fsh: 'fisheries',
+  'data processing': 'dataprocessing',
+  'data-processing': 'dataprocessing',
+  data: 'dataprocessing',
+  dp: 'dataprocessing'
 };
 
 function buildFallbackQuestions(subject, examType, count) {
