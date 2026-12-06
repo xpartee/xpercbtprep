@@ -4,20 +4,36 @@ const FREE_TRIAL_LIMIT = 5;
 
 const SUBJECT_MAP = {
   mathematics: 'mathematics',
+  maths: 'mathematics',
   english: 'english',
+  'english language': 'english',
   physics: 'physics',
   chemistry: 'chemistry',
   biology: 'biology',
   economics: 'economics',
   government: 'government',
   accounting: 'accounting',
+  'principles of accounts': 'accounting',
   commerce: 'commerce',
   literature: 'englishlit',
+  'literature in english': 'englishlit',
   crs: 'crk',
+  'christian religious studies': 'crk',
   irs: 'irk',
+  'islamic religious studies': 'irk',
   civic: 'civiledu',
+  'civic education': 'civiledu',
   geography: 'geography',
-  agric: 'agric'
+  agric: 'agric',
+  'agricultural science': 'agric',
+  'further mathematics': 'furthermaths',
+  'further maths': 'furthermaths',
+  'data processing': 'dataprocessing',
+  marketing: 'marketing',
+  'animal husbandry': 'animalhusbandry',
+  fisheries: 'fisheries',
+  'fish': 'fisheries',
+  'home economics': 'homeeconomics'
 };
 
 function buildFallbackQuestions(subject, examType, count) {
@@ -69,8 +85,8 @@ module.exports = async (req, res) => {
       return res.status(401).json({ error: 'Please create a free account or log in to practice.' });
     }
 
-    const subject = String(req.query.subject || 'mathematics').toLowerCase();
-    const examType = String(req.query.type || 'utme').toLowerCase();
+    const subject = String(req.query.subject || 'mathematics').toLowerCase().trim();
+    const examType = String(req.query.type || 'utme').toLowerCase().trim();
     const requestedCount = Math.min(Math.max(Number(req.query.count || 10) || 10, 1), 40);
 
     let allowedCount = requestedCount;
@@ -121,7 +137,6 @@ module.exports = async (req, res) => {
       }
     }
 
-    // If subject isn't in ALOC (e.g., Fisheries, Animal Husbandry, Marketing, Data Processing), generate via Gemini
     if (questions.length === 0 && process.env.GEMINI_API_KEY) {
       const prompt = `Generate ${allowedCount} authentic Nigerian ${examType.toUpperCase()} multiple-choice past questions for the subject "${subject}". Return ONLY a valid JSON array where each object has: "year" (string, e.g. "${examType.toUpperCase()} Curriculum"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (short step-by-step explanation). No markdown formatting.`;
       const gemRes = await fetch(
@@ -143,7 +158,6 @@ module.exports = async (req, res) => {
       questions = buildFallbackQuestions(subject, examType, allowedCount);
     }
 
-    // Deduct free trial usage on the server if user is not Pro
     let updatedUsed = user.free_questions_used || 0;
     if (!user.isPro && questions.length > 0) {
       updatedUsed += questions.length;
