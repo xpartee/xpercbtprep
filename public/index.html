@@ -33,7 +33,6 @@
     }
     .font-mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Slow ambient breathing background */
     @keyframes ambientDrift {
       0% { transform: scale(1.03) translate3d(0px, 0px, 0); }
       50% { transform: scale(1.11) translate3d(-22px, -14px, 0); }
@@ -43,7 +42,6 @@
       animation: ambientDrift 18s ease-in-out infinite;
     }
 
-    /* Subtle vertical light beam sweep */
     @keyframes scanSweep {
       0% { transform: translateY(-100%); opacity: 0; }
       40% { opacity: 0.35; }
@@ -53,7 +51,6 @@
       animation: scanSweep 9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
 
-    /* Floating upward luminous dust particles */
     @keyframes floatUp {
       0% { transform: translateY(0) scale(1); opacity: 0; }
       25% { opacity: 0.7; }
@@ -69,7 +66,6 @@
       animation: floatUp linear infinite;
     }
 
-    /* Dual Counter-Scrolling Marquee Tickers */
     @keyframes marqueeLeft {
       0% { transform: translateX(0%); }
       100% { transform: translateX(-50%); }
@@ -93,7 +89,6 @@
       animation-play-state: paused;
     }
 
-    /* Staggered wordmark entrance */
     @keyframes wordmarkRise {
       0% { opacity: 0; transform: translateY(24px); letter-spacing: -0.08em; }
       100% { opacity: 1; transform: translateY(0); letter-spacing: -0.045em; }
@@ -122,9 +117,7 @@
     <!-- Dark Atmospheric Hero Section -->
     <section id="heroCanvas" class="relative bg-[#110F0D] text-[#F7F5F0] overflow-hidden min-h-[92vh] flex flex-col justify-between">
 
-      <!-- Living Animated Underground Layer -->
       <div class="absolute inset-0 pointer-events-none overflow-hidden">
-        <!-- Drifting architectural grid + warm gold/emerald depth -->
         <div class="animate-ambient-bg absolute -inset-16 opacity-55"
              style="background-image:
                radial-gradient(circle at 78% 25%, rgba(212, 155, 53, 0.28), transparent 46%),
@@ -134,14 +127,11 @@
                background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;">
         </div>
 
-        <!-- Interactive Pointer/Touch Spotlight -->
         <div id="heroSpotlight" class="absolute inset-0 opacity-40 transition-opacity duration-300"
              style="background: radial-gradient(500px circle at 50% 40%, rgba(212, 155, 53, 0.16), transparent 65%);"></div>
 
-        <!-- Subtle Light Beam Sweep -->
         <div class="animate-scan absolute inset-x-0 h-32 bg-gradient-to-b from-transparent via-[#D49B35]/10 to-transparent"></div>
 
-        <!-- Floating Kinetic Particles -->
         <span class="particle" style="left: 14%; bottom: 18%; animation-duration: 9s; animation-delay: 0s;"></span>
         <span class="particle" style="left: 32%; bottom: 12%; animation-duration: 12s; animation-delay: 2s;"></span>
         <span class="particle" style="left: 58%; bottom: 22%; animation-duration: 10s; animation-delay: 4s;"></span>
@@ -151,7 +141,6 @@
         <div class="absolute inset-0 bg-gradient-to-b from-[#110F0D]/70 via-transparent to-[#110F0D]"></div>
       </div>
 
-      <!-- Minimal Top Navigation Bar (No XPER. logo at top) -->
       <header class="relative z-20 border-b border-white/10">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-stone-300">
@@ -177,7 +166,6 @@
         </div>
       </header>
 
-      <!-- Full-Width Unclipped Monumental Wordmark ("XPERCBTPREP") -->
       <div aria-hidden="true" class="relative z-10 select-none pointer-events-none w-full pt-3 sm:pt-5">
         <div class="max-w-7xl mx-auto px-4 sm:px-8">
           <span class="animate-wordmark font-display font-extrabold text-[12.8vw] lg:text-[138px] leading-[0.88] text-white/95 block whitespace-nowrap">
@@ -186,11 +174,10 @@
         </div>
       </div>
 
-      <!-- Main Hero Editorial Block -->
       <div class="relative z-20 max-w-7xl mx-auto w-full px-5 sm:px-8 py-8 sm:py-12">
         <div class="max-w-2xl space-y-6">
           <div class="inline-block border border-white/25 rounded-full px-4 py-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-stone-300">
-            2026/2027 EXAM SEASON RELIEF — 90% SUBSIDY ACTIVE
+            2026/2027 EXAM SEASON RELIEF • 90% SUBSIDY ACTIVE
           </div>
 
           <h1 class="font-display text-4xl sm:text-6xl font-extrabold text-white leading-[1.03]">
@@ -198,7 +185,7 @@
           </h1>
 
           <p class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
-            Practice 13,800+ verified past questions across 20 subjects—from Sciences and Financial Accounting to Marketing, Animal Husbandry, and Fisheries—with instant worked solutions.
+            Practice 13,800+ verified past questions across 20 subjects, from Sciences and Financial Accounting to Marketing, Animal Husbandry, and Fisheries, with instant worked solutions.
           </p>
 
           <div class="flex flex-wrap items-center gap-6 pt-2">
@@ -212,9 +199,7 @@
         </div>
       </div>
 
-      <!-- Dual Counter-Scrolling Marquee Ribbons -->
       <div class="relative z-20 bg-[#0B0908] border-t border-white/10">
-        <!-- Row 1: Scrolls Left -->
         <div class="py-2.5 border-b border-white/5 overflow-hidden">
           <div class="animate-marquee-left font-mono text-[11px] uppercase tracking-[0.2em] text-stone-300">
             <div class="flex items-center gap-8 px-4">
@@ -242,7 +227,6 @@
           </div>
         </div>
 
-        <!-- Row 2: Scrolls Right -->
         <div class="py-2.5 overflow-hidden">
           <div class="animate-marquee-right font-mono text-[10px] uppercase tracking-[0.22em] text-[#D49B35]">
             <div class="flex items-center gap-8 px-4">
@@ -264,7 +248,7 @@
       </div>
     </section>
 
-    <!-- Redesigned Interactive Curriculum Explorer (Replaces 01 / STREAM Cards) -->
+    <!-- Colorful Illustrated 20-Subject Showcase -->
     <section id="curriculum" class="bg-white py-16 sm:py-24 border-b border-stone-200">
       <div class="max-w-7xl mx-auto px-5 sm:px-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
@@ -273,11 +257,10 @@
               ACCREDITED EXAMINATION SYLLABUS
             </span>
             <h2 class="font-display text-4xl sm:text-5xl font-extrabold text-[#110F0D] leading-[1.05]">
-              20 Subjects.<br/>One Examination Desk.
+              Explore 20 Subjects.<br/>Visual Subject Scenes.
             </h2>
           </div>
 
-          <!-- Interactive Stream Filter Tabs -->
           <div class="flex flex-wrap gap-2" id="streamFilterBar">
             <button onclick="filterLandingSubjects('all', this)" class="stream-pill px-4 py-2 text-xs font-bold uppercase tracking-wider bg-[#110F0D] text-white transition">
               All 20
@@ -297,9 +280,8 @@
           </div>
         </div>
 
-        <!-- Architectural Interactive Subject Matrix -->
-        <div id="landingSubjectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-stone-200">
-          <!-- Populated dynamically via JS for interactive hover & click-to-practice -->
+        <div id="landingSubjectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Populated dynamically with distinct colors and subject scene illustrations -->
         </div>
       </div>
     </section>
@@ -570,7 +552,7 @@
               </div>
               <ul class="text-xs text-stone-600 space-y-2 pt-3 border-t border-stone-100">
                 <li>✓ 180 days access (WAEC + JAMB + NECO cycle)</li>
-                <li>✓ Single one-time payment—no renewals</li>
+                <li>✓ Single one-time payment, zero renewals</li>
                 <li>✓ Unlimited worked solutions across all 20 subjects</li>
               </ul>
             </div>
@@ -700,27 +682,107 @@
   </div>
 
   <script>
+    const SUBJECT_SCENES = {
+      calc: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <rect x="14" y="10" width="44" height="52" rx="4" stroke="currentColor" stroke-width="2" stroke-opacity="0.7"/>
+        <line x1="21" y1="20" x2="51" y2="20" stroke="#FBBF24" stroke-width="2.5"/>
+        <circle cx="24" cy="31" r="2.5" fill="currentColor"/><circle cx="36" cy="31" r="2.5" fill="currentColor"/><circle cx="48" cy="31" r="2.5" fill="currentColor"/>
+        <circle cx="24" cy="42" r="2.5" fill="currentColor"/><circle cx="36" cy="42" r="2.5" fill="currentColor"/><circle cx="48" cy="42" r="2.5" fill="#FBBF24"/>
+        <path d="M68 58L104 22L108 26L72 62L66 64Z" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.75"/>
+      </svg>`,
+      book: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <path d="M18 18C30 15 48 16 60 22C72 16 90 15 102 18V56C90 53 72 54 60 60C48 54 30 53 18 56V18Z" stroke="currentColor" stroke-width="2" stroke-opacity="0.8"/>
+        <line x1="60" y1="22" x2="60" y2="60" stroke="#FBBF24" stroke-width="2"/>
+        <line x1="27" y1="28" x2="51" y2="29" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6"/>
+        <line x1="69" y1="29" x2="93" y2="28" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6"/>
+      </svg>`,
+      atom: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <ellipse cx="60" cy="36" rx="34" ry="12" transform="rotate(-24 60 36)" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.75"/>
+        <ellipse cx="60" cy="36" rx="34" ry="12" transform="rotate(24 60 36)" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.75"/>
+        <circle cx="60" cy="36" r="5" fill="#FBBF24"/>
+        <circle cx="88" cy="23" r="3" fill="currentColor"/>
+      </svg>`,
+      flask: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <path d="M48 14H72M52 14V28L32 56C30 59 32 62 36 62H84C88 62 90 59 88 56L68 28V14" stroke="currentColor" stroke-width="2" stroke-opacity="0.8"/>
+        <path d="M41 46H79L85 57H35L41 46Z" fill="#34D399" fill-opacity="0.28"/>
+        <circle cx="56" cy="39" r="2.5" fill="#FBBF24"/><circle cx="66" cy="33" r="2" fill="currentColor"/>
+      </svg>`,
+      leaf: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <path d="M26 56C28 28 56 14 94 16C92 50 72 62 42 58L24 64" stroke="currentColor" stroke-width="2" stroke-opacity="0.85"/>
+        <path d="M36 52C52 40 68 30 84 22" stroke="#A3E635" stroke-width="1.8"/>
+      </svg>`,
+      graph: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <line x1="22" y1="58" x2="22" y2="14" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.6"/>
+        <line x1="22" y1="58" x2="100" y2="58" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.6"/>
+        <path d="M28 50C46 46 58 24 94 18" stroke="#FBBF24" stroke-width="2.4"/>
+        <circle cx="62" cy="33" r="3.5" fill="currentColor"/>
+      </svg>`,
+      ledger: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <rect x="22" y="14" width="76" height="44" rx="3" stroke="currentColor" stroke-width="2" stroke-opacity="0.75"/>
+        <line x1="22" y1="26" x2="98" y2="26" stroke="#FBBF24" stroke-width="2"/>
+        <line x1="62" y1="26" x2="62" y2="58" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/>
+        <line x1="30" y1="36" x2="54" y2="36" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.8"/>
+        <line x1="70" y1="45" x2="90" y2="45" stroke="#FBBF24" stroke-width="2"/>
+      </svg>`,
+      megaphone: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <path d="M24 36L76 20V52L24 36Z" stroke="currentColor" stroke-width="2" stroke-opacity="0.85"/>
+        <path d="M36 40L42 56H52L47 43" stroke="#FBBF24" stroke-width="2"/>
+        <path d="M84 26C90 31 90 41 84 46" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+      pillar: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <line x1="24" y1="20" x2="96" y2="20" stroke="#FBBF24" stroke-width="2.2"/>
+        <line x1="20" y1="56" x2="100" y2="56" stroke="currentColor" stroke-width="2.2" stroke-opacity="0.8"/>
+        <rect x="34" y="24" width="8" height="28" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.7"/>
+        <rect x="56" y="24" width="8" height="28" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.7"/>
+        <rect x="78" y="24" width="8" height="28" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.7"/>
+      </svg>`,
+      globe: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <circle cx="60" cy="36" r="22" stroke="currentColor" stroke-width="2" stroke-opacity="0.8"/>
+        <ellipse cx="60" cy="36" rx="10" ry="22" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.6"/>
+        <line x1="38" y1="36" x2="82" y2="36" stroke="#38BDF8" stroke-width="1.8"/>
+      </svg>`,
+      data: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <rect x="26" y="18" width="28" height="14" stroke="#22D3EE" stroke-width="1.8"/>
+        <rect x="64" y="18" width="30" height="14" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.7"/>
+        <rect x="26" y="40" width="68" height="14" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.7"/>
+        <circle cx="34" cy="25" r="2" fill="#22D3EE"/><circle cx="34" cy="47" r="2" fill="#22D3EE"/>
+      </svg>`,
+      livestock: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <rect x="34" y="26" width="44" height="22" rx="6" stroke="currentColor" stroke-width="2" stroke-opacity="0.85"/>
+        <path d="M78 30L92 25V37L78 36" stroke="#FBBF24" stroke-width="2"/>
+        <path d="M84 25C84 19 89 17 92 18" stroke="#FBBF24" stroke-width="1.8"/>
+        <line x1="42" y1="48" x2="42" y2="60" stroke="currentColor" stroke-width="2"/>
+        <line x1="70" y1="48" x2="70" y2="60" stroke="currentColor" stroke-width="2"/>
+      </svg>`,
+      fish: `<svg viewBox="0 0 120 72" class="w-24 h-14 shrink-0" fill="none">
+        <path d="M26 36C38 22 64 22 82 36C64 50 38 50 26 36Z" stroke="currentColor" stroke-width="2" stroke-opacity="0.85"/>
+        <path d="M82 36L98 25V47L82 36Z" fill="#38BDF8" fill-opacity="0.35" stroke="#38BDF8" stroke-width="1.6"/>
+        <circle cx="40" cy="34" r="2.2" fill="#FBBF24"/>
+        <path d="M22 56C36 53 48 59 62 56C76 53 88 59 98 56" stroke="#38BDF8" stroke-width="1.6"/>
+      </svg>`
+    };
+
     const ALL_SUBJECTS = [
-      { code: 'MTH', name: 'Mathematics', stream: 'science', tag: 'UTME • WASSCE • NECO' },
-      { code: 'ENG', name: 'Use of English', stream: 'science', tag: 'COMPULSORY' },
-      { code: 'PHY', name: 'Physics', stream: 'science', tag: 'SCIENCES' },
-      { code: 'CHM', name: 'Chemistry', stream: 'science', tag: 'SCIENCES' },
-      { code: 'BIO', name: 'Biology', stream: 'science', tag: 'SCIENCES' },
-      { code: 'FMT', name: 'Further Mathematics', stream: 'science', tag: 'SCIENCES' },
-      { code: 'AGR', name: 'Agricultural Science', stream: 'science', tag: 'SCIENCES' },
-      { code: 'ACC', name: 'Financial Accounting', stream: 'commercial', tag: 'COMMERCIAL' },
-      { code: 'COM', name: 'Commerce', stream: 'commercial', tag: 'COMMERCIAL' },
-      { code: 'ECO', name: 'Economics', stream: 'commercial', tag: 'COMMERCIAL' },
-      { code: 'MKT', name: 'Marketing', stream: 'commercial', tag: 'COMMERCIAL' },
-      { code: 'GOV', name: 'Government', stream: 'arts', tag: 'ARTS & SOCIALS' },
-      { code: 'LIT', name: 'Literature-in-English', stream: 'arts', tag: 'ARTS & SOCIALS' },
-      { code: 'CRS', name: 'Christian Religious Studies', stream: 'arts', tag: 'ARTS & SOCIALS' },
-      { code: 'IRS', name: 'Islamic Religious Studies', stream: 'arts', tag: 'ARTS & SOCIALS' },
-      { code: 'CIV', name: 'Civic Education', stream: 'arts', tag: 'ARTS & SOCIALS' },
-      { code: 'GEO', name: 'Geography', stream: 'arts', tag: 'ARTS & SOCIALS' },
-      { code: 'DPR', name: 'Data Processing', stream: 'trade', tag: 'VOCATIONAL' },
-      { code: 'ANH', name: 'Animal Husbandry', stream: 'trade', tag: 'VOCATIONAL' },
-      { code: 'FSH', name: 'Fisheries', stream: 'trade', tag: 'VOCATIONAL' }
+      { code: 'MTH', name: 'Mathematics', stream: 'science', tag: 'CALCULATION & GEOMETRY', bg: '#162B54', accent: '#60A5FA', scene: 'calc' },
+      { code: 'ENG', name: 'Use of English', stream: 'science', tag: 'COMPREHENSION & LEXIS', bg: '#4A1525', accent: '#FDA4AF', scene: 'book' },
+      { code: 'PHY', name: 'Physics', stream: 'science', tag: 'MECHANICS & WAVES', bg: '#261C59', accent: '#A78BFA', scene: 'atom' },
+      { code: 'CHM', name: 'Chemistry', stream: 'science', tag: 'REACTIONS & LAB', bg: '#0E3F37', accent: '#34D399', scene: 'flask' },
+      { code: 'BIO', name: 'Biology', stream: 'science', tag: 'CELLS & ECOLOGY', bg: '#153E24', accent: '#86EFAC', scene: 'leaf' },
+      { code: 'FMT', name: 'Further Mathematics', stream: 'science', tag: 'CALCULUS & VECTORS', bg: '#1E293B', accent: '#FBBF24', scene: 'graph' },
+      { code: 'AGR', name: 'Agricultural Science', stream: 'science', tag: 'CROPS & SOIL', bg: '#2F3A16', accent: '#BEF264', scene: 'leaf' },
+      { code: 'ACC', name: 'Financial Accounting', stream: 'commercial', tag: 'LEDGERS & ACCOUNTS', bg: '#452C0A', accent: '#FBBF24', scene: 'ledger' },
+      { code: 'COM', name: 'Commerce', stream: 'commercial', tag: 'TRADE & DISTRIBUTION', bg: '#4A210D', accent: '#FDBA74', scene: 'ledger' },
+      { code: 'ECO', name: 'Economics', stream: 'commercial', tag: 'MARKETS & POLICY', bg: '#3B2B0E', accent: '#FCD34D', scene: 'graph' },
+      { code: 'MKT', name: 'Marketing', stream: 'commercial', tag: 'BRANDING & SALES', bg: '#4C1D14', accent: '#FB923C', scene: 'megaphone' },
+      { code: 'GOV', name: 'Government', stream: 'arts', tag: 'CIVIC & POLITY', bg: '#172554', accent: '#93C5FD', scene: 'pillar' },
+      { code: 'LIT', name: 'Literature-in-English', stream: 'arts', tag: 'PROSE, DRAMA & VERSE', bg: '#3B144A', accent: '#E879F9', scene: 'book' },
+      { code: 'CRS', name: 'Christian Religious Studies', stream: 'arts', tag: 'SCRIPTURE & ETHICS', bg: '#2E1E47', accent: '#C4B5FD', scene: 'book' },
+      { code: 'IRS', name: 'Islamic Religious Studies', stream: 'arts', tag: 'QURAN, HADITH & FIQH', bg: '#11382E', accent: '#5EEAD4', scene: 'pillar' },
+      { code: 'CIV', name: 'Civic Education', stream: 'arts', tag: 'RIGHTS & DUTIES', bg: '#133245', accent: '#7DD3FC', scene: 'pillar' },
+      { code: 'GEO', name: 'Geography', stream: 'arts', tag: 'EARTH & MAPS', bg: '#0F3647', accent: '#38BDF8', scene: 'globe' },
+      { code: 'DPR', name: 'Data Processing', stream: 'trade', tag: 'COMPUTING & SYSTEMS', bg: '#112A38', accent: '#22D3EE', scene: 'data' },
+      { code: 'ANH', name: 'Animal Husbandry', stream: 'trade', tag: 'LIVESTOCK & POULTRY', bg: '#3B2314', accent: '#F59E0B', scene: 'livestock' },
+      { code: 'FSH', name: 'Fisheries', stream: 'trade', tag: 'AQUACULTURE & PONDS', bg: '#0D2C4A', accent: '#38BDF8', scene: 'fish' }
     ];
 
     function renderLandingSubjects(streamFilter = 'all') {
@@ -731,14 +793,19 @@
         : ALL_SUBJECTS.filter(s => s.stream === streamFilter);
 
       grid.innerHTML = items.map(s => `
-        <div onclick="openAuth('register')" class="group cursor-pointer border-r border-b border-stone-200 p-6 bg-white hover:bg-[#110F0D] hover:text-white transition-colors duration-200 flex flex-col justify-between min-h-[155px]">
-          <div class="flex items-center justify-between font-mono text-[10px] tracking-widest text-stone-400 group-hover:text-[#D49B35]">
-            <span>${s.code}</span>
-            <span>${s.tag}</span>
+        <div onclick="openAuth('register')" style="background-color: ${s.bg}; color: #FFFFFF;" class="group cursor-pointer p-5 transition-transform duration-200 hover:-translate-y-1 flex flex-col justify-between min-h-[175px] border border-black/10 shadow-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span style="color: ${s.accent};" class="font-mono text-[10px] font-bold tracking-widest block">${s.code}</span>
+              <span class="font-mono text-[9px] uppercase tracking-wider text-white/60">${s.tag}</span>
+            </div>
+            <div style="color: ${s.accent};" class="opacity-90 group-hover:scale-105 transition-transform">
+              ${SUBJECT_SCENES[s.scene] || SUBJECT_SCENES.book}
+            </div>
           </div>
-          <div class="pt-6 flex items-end justify-between gap-2">
-            <h3 class="font-display text-lg font-bold leading-snug">${s.name}</h3>
-            <span class="font-mono text-xs opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-all">→</span>
+          <div class="pt-4 flex items-end justify-between gap-2 border-t border-white/10">
+            <h3 class="font-display text-lg font-bold leading-snug text-white">${s.name}</h3>
+            <span style="color: ${s.accent};" class="font-mono text-xs font-bold group-hover:translate-x-1 transition-transform">→</span>
           </div>
         </div>
       `).join('');
@@ -752,7 +819,6 @@
       renderLandingSubjects(stream);
     }
 
-    // Interactive pointer/touch spotlight on dark hero
     const heroEl = document.getElementById('heroCanvas');
     const spotEl = document.getElementById('heroSpotlight');
     if (heroEl && spotEl) {
