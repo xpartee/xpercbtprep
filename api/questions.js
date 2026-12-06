@@ -61,7 +61,7 @@ const SUBJECT_MAP = {
   'islamic-religious-studies': 'irk',
   irs: 'irk',
 
-  // Trade / Vocational Subjects (Gemini fallback when not in ALOC)
+  // Trade / Vocational Subjects
   'animal husbandry': 'animalhusbandry',
   'animal-husbandry': 'animalhusbandry',
   anh: 'animalhusbandry',
@@ -71,6 +71,17 @@ const SUBJECT_MAP = {
   'data-processing': 'dataprocessing',
   data: 'dataprocessing',
   dp: 'dataprocessing'
+};
+
+const EXAM_TYPE_MAP = {
+  utme: 'jamb',
+  jamb: 'jamb',
+  wassce: 'waec',
+  waec: 'waec',
+  neco: 'neco',
+  'post-utme': 'post_utme',
+  post_utme: 'post_utme',
+  postutme: 'post_utme'
 };
 
 function buildFallbackQuestions(subject, examType, count) {
@@ -123,7 +134,8 @@ module.exports = async (req, res) => {
     }
 
     const subject = String(req.query.subject || 'mathematics').toLowerCase().trim();
-    const examType = String(req.query.type || 'utme').toLowerCase().trim();
+    const rawExamType = String(req.query.type || 'utme').toLowerCase().trim();
+    const stationExamType = EXAM_TYPE_MAP[rawExamType] || 'jamb';
     const requestedCount = Math.min(Math.max(Number(req.query.count || 10) || 10, 1), 40);
 
     let allowedCount = requestedCount;
@@ -138,7 +150,7 @@ module.exports = async (req, res) => {
       allowedCount = Math.min(requestedCount, remaining);
     }
 
-    const alocSubject = SUBJECT_MAP[subject];
+    const alocSubject = SUBJECT_MAP[subject] || subject;
     let questions = [];
     let sourceUsed = 'fallback';
     const debug = {
@@ -150,60 +162,70 @@ module.exports = async (req, res) => {
       geminiMessage: null
     };
 
-    if (alocSubject && process.env.ALOC_API_KEY) {
-      const url = `https://dev.aloc.com.ng/api/v2/m?subject=${encodeURIComponent(alocSubject)}&type=${encodeURIComponent(examType)}`;
+    // 1. ALOC Station v1 Endpoint (X-API-Key header)
+    if (process.env.ALOC_API_KEY) {
+      const url = `https://dev.aloc.com.ng/api/v1/questions?subject=${encodeURIComponent(alocSubject)}&examType=${encodeURIComponent(stationExamType)}&limit=${allowedCount}`;
       const alocRes = await fetch(url, {
         headers: {
-          'AccessToken': process.env.ALOC_API_KEY,
+          'X-API-Key': process.env.ALOC_API_KEY.trim(),
           'Accept': 'application/json'
         }
       });
+
       debug.alocStatus = alocRes.status;
       const alocData = await alocRes.json().catch(() => ({}));
+
       if (!alocRes.ok) {
-        debug.alocMessage = alocData?.message || alocData?.error || `HTTP ${alocRes.status}`;
+        debug.alocMessage = alocData?.message || alocData?.error?.message || alocData?.error || `HTTP ${alocRes.status}`;
       } else {
         const rawList = Array.isArray(alocData?.data) ? alocData.data : [];
         if (rawList.length === 0) {
-          debug.alocMessage = alocData?.message || 'Empty data array returned';
+          debug.alocMessage = alocData?.message || 'Empty data array returned from ALOC v1';
         }
+
         questions = rawList.slice(0, allowedCount).map((item, idx) => {
-          const opts = [
-            item.option?.a || 'Option A',
-            item.option?.b || 'Option B',
-            item.option?.c || 'Option C',
-            item.option?.d || 'Option D'
-          ];
-          const ansLetter = String(item.answer || 'a').toLowerCase().trim();
-          const ansIdx = ['a', 'b', 'c', 'd'].indexOf(ansLetter);
+          const optObj = item.options || item.option || {};
+          const opts = Array.isArray(optObj)
+            ? optObj.slice(0, 4)
+            : [
+                optObj.a || optObj.A || 'Option A',
+                optObj.b || optObj.B || 'Option B',
+                optObj.c || optObj.C || 'Option C',
+                optObj.d || optObj.D || 'Option D'
+              ];
+
+          const rawAns = String(item.correct_answer || item.answer || 'a').toLowerCase().trim();
+          const ansIdx = ['a', 'b', 'c', 'd'].indexOf(rawAns);
+
           return {
             id: item.id || `${subject}-${idx}`,
-            year: `${examType.toUpperCase()} ${item.examyear || 'Past Q'}`,
-            question: item.question,
+            year: `${rawExamType.toUpperCase()} ${item.year || item.examyear || 'Past Q'}`,
+            question: item.text || item.question || '',
             options: opts,
             answer: ansIdx >= 0 ? ansIdx : 0,
-            solution: item.solution || ''
+            solution: item.explanation || item.solution || ''
           };
         });
+
         if (questions.length > 0) sourceUsed = 'aloc';
       }
     }
 
+    // 2. Gemini Fallback (for subjects not in ALOC, e.g. Data Processing)
     if (questions.length === 0 && process.env.GEMINI_API_KEY) {
-      const prompt = `Generate ${allowedCount} authentic Nigerian ${examType.toUpperCase()} multiple-choice past questions for the subject "${subject}". Return ONLY a valid JSON array where each object has: "year" (string, e.g. "${examType.toUpperCase()} Curriculum"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (short step-by-step explanation). No markdown formatting.`;
+      const prompt = `Generate ${allowedCount} authentic Nigerian ${rawExamType.toUpperCase()} multiple-choice past questions for the subject "${subject}". Return ONLY a valid JSON array where each object has: "year" (string, e.g. "${rawExamType.toUpperCase()} Curriculum"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (short step-by-step explanation). No markdown formatting.`;
       const gemRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY.trim())}`,
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': process.env.GEMINI_API_KEY
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         }
       );
+
       debug.geminiStatus = gemRes.status;
       const gemData = await gemRes.json().catch(() => ({}));
+
       if (!gemRes.ok) {
         debug.geminiMessage = gemData?.error?.message || `HTTP ${gemRes.status}`;
       } else {
@@ -217,8 +239,9 @@ module.exports = async (req, res) => {
       }
     }
 
+    // 3. Final Safe Fallback
     if (questions.length === 0) {
-      questions = buildFallbackQuestions(subject, examType, allowedCount);
+      questions = buildFallbackQuestions(subject, rawExamType, allowedCount);
     }
 
     let updatedUsed = user.free_questions_used || 0;
