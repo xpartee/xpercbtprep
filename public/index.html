@@ -109,6 +109,12 @@
 </head>
 <body>
 
+  <!-- Session Restoration Overlay (Prevents Logged-Out Flash on Refresh) -->
+  <div id="authBootOverlay" class="hidden fixed inset-0 z-50 bg-[#110F0D] text-[#F7F5F0] flex flex-col items-center justify-center gap-3 px-6">
+    <span class="font-display font-extrabold text-2xl tracking-tight">XPERCBTPREP</span>
+    <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#D49B35]">Restoring Candidate Session...</span>
+  </div>
+
   <!-- =========================================================
        VIEW 1: ARCHITECTURAL LANDING EXPERIENCE (Logged-Out)
        ========================================================= -->
@@ -785,6 +791,8 @@
       { code: 'FSH', name: 'Fisheries', stream: 'trade', tag: 'AQUACULTURE & PONDS', bg: '#0D2C4A', accent: '#38BDF8', scene: 'fish' }
     ];
 
+    const USER_CACHE_KEY = 'xper_user_cache';
+
     function renderLandingSubjects(streamFilter = 'all') {
       const grid = document.getElementById('landingSubjectGrid');
       if (!grid) return;
@@ -842,46 +850,104 @@
     let paystackPublicKey = '';
     let adminUsersCache = [];
 
+    function setBootOverlay(visible) {
+      const overlay = document.getElementById('authBootOverlay');
+      if (overlay) overlay.classList.toggle('hidden', !visible);
+    }
+
+    function showLoggedOutLanding() {
+      document.getElementById('workspaceView').classList.add('hidden');
+      document.getElementById('landingView').classList.remove('hidden');
+      setBootOverlay(false);
+    }
+
     function toggleDrawer() {
       document.getElementById('navDrawer').classList.toggle('hidden');
     }
 
     async function initApp() {
       renderLandingSubjects('all');
+      const token = localStorage.getItem('xper_token');
+      let cachedUser = null;
+
+      if (token) {
+        document.getElementById('landingView').classList.add('hidden');
+        try {
+          cachedUser = JSON.parse(localStorage.getItem(USER_CACHE_KEY) || 'null');
+        } catch {}
+
+        if (cachedUser) {
+          renderWorkspaceUI(cachedUser);
+        } else {
+          setBootOverlay(true);
+        }
+      }
+
+      fetch('/api/verify-payment')
+        .then(r => r.json())
+        .then(cfg => { paystackPublicKey = cfg.paystackPublicKey || ''; })
+        .catch(() => {});
+
+      if (!token) return;
+
       try {
-        const cfgRes = await fetch('/api/verify-payment');
-        const cfg = await cfgRes.json();
-        paystackPublicKey = cfg.paystackPublicKey || '';
+        const res = await fetch('/api/auth', { headers: { 'Authorization': `Bearer ${token}` } });
+        if (res.ok) {
+          const data = await res.json();
+          await enterWorkspace(token, data.user);
+        } else {
+          localStorage.removeItem('xper_token');
+          localStorage.removeItem(USER_CACHE_KEY);
+          currentUser = null;
+          showLoggedOutLanding();
+        }
+      } catch {
+        if (!cachedUser) {
+          showLoggedOutLanding();
+        } else {
+          setBootOverlay(false);
+        }
+      }
+    }
+
+    function renderWorkspaceUI(user) {
+      currentUser = user;
+      try {
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify({
+          id: user.id,
+          full_name: user.full_name,
+          email: user.email,
+          plan: user.plan,
+          isPro: Boolean(user.isPro),
+          isAdmin: Boolean(user.isAdmin),
+          free_questions_used: user.free_questions_used || 0
+        }));
       } catch {}
 
-      const token = localStorage.getItem('xper_token');
-      if (token) {
-        try {
-          const res = await fetch('/api/auth', { headers: { 'Authorization': `Bearer ${token}` } });
-          if (res.ok) {
-            const data = await res.json();
-            enterWorkspace(token, data.user);
-          } else {
-            localStorage.removeItem('xper_token');
-          }
-        } catch {}
+      document.getElementById('landingView').classList.add('hidden');
+      document.getElementById('workspaceView').classList.remove('hidden');
+      setBootOverlay(false);
+
+      document.getElementById('wsUserName').textContent = user.full_name || 'Candidate';
+      document.getElementById('wsPlanPill').textContent = user.isPro ? (user.plan || 'PRO').toUpperCase() : 'FREE TRIAL';
+      const used = Math.min(5, user.free_questions_used || 0);
+      document.getElementById('wsQuotaText').textContent = user.isPro ? 'Unlimited Pro Access' : `${used} / 5 Trial Questions`;
+      document.getElementById('wsQuotaBar').style.width = user.isPro ? '100%' : `${(used / 5) * 100}%`;
+
+      if (user.isPro) {
+        document.getElementById('topUpgradeCta').classList.add('hidden');
+      } else {
+        document.getElementById('topUpgradeCta').classList.remove('hidden');
+      }
+
+      if (user.isAdmin) {
+        document.getElementById('tabBtn-admin').classList.remove('hidden');
       }
     }
 
     async function enterWorkspace(token, user) {
       localStorage.setItem('xper_token', token);
-      currentUser = user;
-
-      document.getElementById('landingView').classList.add('hidden');
-      document.getElementById('workspaceView').classList.remove('hidden');
-
-      document.getElementById('wsUserName').textContent = user.full_name;
-      document.getElementById('wsPlanPill').textContent = user.isPro ? user.plan.toUpperCase() : 'FREE TRIAL';
-      const used = Math.min(5, user.free_questions_used || 0);
-      document.getElementById('wsQuotaText').textContent = user.isPro ? 'Unlimited Pro Access' : `${used} / 5 Trial Questions`;
-      document.getElementById('wsQuotaBar').style.width = user.isPro ? '100%' : `${(used / 5) * 100}%`;
-
-      if (user.isPro) document.getElementById('topUpgradeCta').classList.add('hidden');
+      renderWorkspaceUI(user);
 
       try {
         const admRes = await fetch('/api/admin', { headers: { 'Authorization': `Bearer ${token}` } });
@@ -895,6 +961,7 @@
 
     function logout() {
       localStorage.removeItem('xper_token');
+      localStorage.removeItem(USER_CACHE_KEY);
       location.reload();
     }
 
@@ -1022,7 +1089,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Authentication failed');
         closeAuth();
-        enterWorkspace(data.token, data.user);
+        await enterWorkspace(data.token, data.user);
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove('hidden');
@@ -1060,8 +1127,10 @@
         selectedAnswers = {};
         flaggedQuestions = {};
         isSubmitted = false;
-        currentUser.free_questions_used = data.free_questions_used;
-        enterWorkspace(token, currentUser);
+        if (currentUser) {
+          currentUser.free_questions_used = data.free_questions_used;
+          renderWorkspaceUI(currentUser);
+        }
         startTimer(currentQuestions.length * 60);
         renderWorkstation();
       } catch (err) {
@@ -1233,7 +1302,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Verification failed');
-        enterWorkspace(token, data.user);
+        await enterWorkspace(token, data.user);
         switchTab('cbt');
         alert('Payment confirmed. Full Pro Pass unlocked across all 20 subjects.');
       } catch (err) {
