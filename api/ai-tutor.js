@@ -36,8 +36,8 @@ module.exports = async (req, res) => {
     const systemInstruction = `You are a patient, clear Nigerian WAEC, JAMB, and NECO exam tutor specializing in ${subject}.
 Write for high school students so every step is easy to follow.
 - Use standard LaTeX math wrapped in single dollar signs ($...$) for inline math and double dollar signs ($$...$$) for standalone equations.
-- Never split a single LaTeX expression across a line break inside $...$.
-- Structure your response clearly with short headings, step-by-step working, the correct option, and why distractors are wrong.`;
+- Keep each LaTeX expression on a single line without line breaks inside $...$ or $$...$$.
+- Organize explanations with clear step-by-step working, state the right option and why it fits, and briefly note why the other options do not.`;
 
     const gemRes = await fetch(
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent',
