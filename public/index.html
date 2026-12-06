@@ -435,7 +435,7 @@
         </div>
         <div class="flex items-center gap-2.5">
           <button onclick="toggleCalculator()" class="text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-900 px-3 py-1.5 border border-stone-300">
-            ∑ Calculator
+            ∑ Sci Calc
           </button>
           <button onclick="switchTab('upgrade')" id="topUpgradeCta" class="text-xs font-bold bg-[#D49B35] hover:bg-[#c28b29] text-[#110F0D] px-3 py-1.5">
             Unlock Pro (90% Off)
@@ -623,34 +623,54 @@
   </div>
 
   <!-- Scientific Calculator Modal -->
-  <div id="calcModal" class="hidden fixed bottom-5 right-5 z-50 w-72 bg-[#110F0D] text-white shadow-2xl border border-stone-700 overflow-hidden">
+  <div id="calcModal" class="hidden fixed bottom-5 right-5 z-50 w-80 sm:w-96 bg-[#110F0D] text-white shadow-2xl border border-stone-700 overflow-hidden">
     <div class="px-3.5 py-2 bg-black flex items-center justify-between text-xs border-b border-stone-800">
-      <span class="font-mono font-bold text-[#D49B35]">JAMB / WAEC CALC</span>
+      <span class="font-mono font-bold text-[#D49B35]">SCIENTIFIC CALC (DEG)</span>
       <button onclick="toggleCalculator()" class="text-stone-400 hover:text-white font-bold">✕</button>
     </div>
     <div class="p-3 space-y-2.5">
+      <input id="calcExprPreview" type="text" readonly value="" placeholder="Expression..." class="w-full bg-[#191613] border border-stone-800 px-3 py-1 text-right font-mono text-[11px] text-stone-400" />
       <input id="calcDisplay" type="text" readonly value="0" class="w-full bg-black border border-stone-800 px-3 py-2 text-right font-mono text-lg font-bold text-emerald-400" />
-      <div class="grid grid-cols-4 gap-1.5 font-mono text-xs">
-        <button onclick="calcClear()" class="bg-red-900/70 py-2 font-bold">AC</button>
-        <button onclick="calcAppend('(')" class="bg-stone-800 py-2">(</button>
-        <button onclick="calcAppend(')')" class="bg-stone-800 py-2">)</button>
+      <div class="grid grid-cols-5 gap-1.5 font-mono text-xs">
+        <button onclick="calcTrig('sin')" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2 text-amber-300">sin</button>
+        <button onclick="calcTrig('cos')" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2 text-amber-300">cos</button>
+        <button onclick="calcTrig('tan')" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2 text-amber-300">tan</button>
+        <button onclick="calcLog('log10')" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2 text-sky-300">log</button>
+        <button onclick="calcLog('ln')" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2 text-sky-300">ln</button>
+
+        <button onclick="calcPower2()" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2">x²</button>
+        <button onclick="calcAppend('**')" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2">xʸ</button>
+        <button onclick="calcSqrt()" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2">√x</button>
+        <button onclick="calcConst('pi')" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2 text-[#D49B35]">π</button>
+        <button onclick="calcConst('e')" class="bg-stone-900 hover:bg-stone-800 border border-stone-800 py-2 text-[#D49B35]">e</button>
+
+        <button onclick="calcClear()" class="bg-red-900/70 hover:bg-red-900 py-2 font-bold">AC</button>
+        <button onclick="calcBackspace()" class="bg-stone-800 hover:bg-stone-700 py-2 font-bold">⌫</button>
+        <button onclick="calcAppend('(')" class="bg-stone-800 hover:bg-stone-700 py-2">(</button>
+        <button onclick="calcAppend(')')" class="bg-stone-800 hover:bg-stone-700 py-2">)</button>
         <button onclick="calcAppend('/')" class="bg-[#D49B35] text-[#110F0D] py-2 font-bold">÷</button>
-        <button onclick="calcAppend('7')" class="bg-stone-800 py-2">7</button>
-        <button onclick="calcAppend('8')" class="bg-stone-800 py-2">8</button>
-        <button onclick="calcAppend('9')" class="bg-stone-800 py-2">9</button>
+
+        <button onclick="calcAppend('7')" class="bg-stone-800 hover:bg-stone-700 py-2">7</button>
+        <button onclick="calcAppend('8')" class="bg-stone-800 hover:bg-stone-700 py-2">8</button>
+        <button onclick="calcAppend('9')" class="bg-stone-800 hover:bg-stone-700 py-2">9</button>
+        <button onclick="calcSign()" class="bg-stone-800 hover:bg-stone-700 py-2">+/-</button>
         <button onclick="calcAppend('*')" class="bg-[#D49B35] text-[#110F0D] py-2 font-bold">×</button>
-        <button onclick="calcAppend('4')" class="bg-stone-800 py-2">4</button>
-        <button onclick="calcAppend('5')" class="bg-stone-800 py-2">5</button>
-        <button onclick="calcAppend('6')" class="bg-stone-800 py-2">6</button>
+
+        <button onclick="calcAppend('4')" class="bg-stone-800 hover:bg-stone-700 py-2">4</button>
+        <button onclick="calcAppend('5')" class="bg-stone-800 hover:bg-stone-700 py-2">5</button>
+        <button onclick="calcAppend('6')" class="bg-stone-800 hover:bg-stone-700 py-2">6</button>
+        <button onclick="calcInv()" class="bg-stone-800 hover:bg-stone-700 py-2">1/x</button>
         <button onclick="calcAppend('-')" class="bg-[#D49B35] text-[#110F0D] py-2 font-bold">−</button>
-        <button onclick="calcAppend('1')" class="bg-stone-800 py-2">1</button>
-        <button onclick="calcAppend('2')" class="bg-stone-800 py-2">2</button>
-        <button onclick="calcAppend('3')" class="bg-stone-800 py-2">3</button>
+
+        <button onclick="calcAppend('1')" class="bg-stone-800 hover:bg-stone-700 py-2">1</button>
+        <button onclick="calcAppend('2')" class="bg-stone-800 hover:bg-stone-700 py-2">2</button>
+        <button onclick="calcAppend('3')" class="bg-stone-800 hover:bg-stone-700 py-2">3</button>
+        <button onclick="calcAppend('%')" class="bg-stone-800 hover:bg-stone-700 py-2">mod</button>
         <button onclick="calcAppend('+')" class="bg-[#D49B35] text-[#110F0D] py-2 font-bold">+</button>
-        <button onclick="calcAppend('0')" class="bg-stone-800 py-2">0</button>
-        <button onclick="calcAppend('.')" class="bg-stone-800 py-2">.</button>
-        <button onclick="calcSqrt()" class="bg-stone-800 py-2">√</button>
-        <button onclick="calcEval()" class="bg-emerald-600 py-2 font-bold text-black">=</button>
+
+        <button onclick="calcAppend('0')" class="col-span-2 bg-stone-800 hover:bg-stone-700 py-2">0</button>
+        <button onclick="calcAppend('.')" class="bg-stone-800 hover:bg-stone-700 py-2">.</button>
+        <button onclick="calcEval()" class="col-span-2 bg-emerald-600 hover:bg-emerald-500 py-2 font-bold text-black">=</button>
       </div>
     </div>
   </div>
@@ -1104,7 +1124,7 @@
 
       try {
         const token = localStorage.getItem('xper_token');
-        const res = await fetch(`/api/questions?subject=${subject}&type=${type}&count=10&_t=${Date.now()}`, {
+        const res = await fetch(`/api/questions?subject=${encodeURIComponent(subject)}&type=${encodeURIComponent(type)}&count=10&_t=${Date.now()}`, {
           cache: 'no-store',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -1124,7 +1144,7 @@
         }
         if (!res.ok) throw new Error(data.error || 'Failed to load paper');
 
-        currentQuestions = data.questions || [];
+        currentQuestions = Array.isArray(data.questions) ? data.questions : [];
         currentIndex = 0;
         selectedAnswers = {};
         flaggedQuestions = {};
@@ -1159,7 +1179,7 @@
     function renderWorkstation() {
       const container = document.getElementById('cbtContainer');
       if (!currentQuestions.length) {
-        container.innerHTML = `<div class="p-10 text-center text-xs text-stone-500">No questions available. Verify ALOC_API_KEY in Vercel settings.</div>`;
+        container.innerHTML = `<div class="p-10 text-center text-xs text-stone-500">No questions returned. Check ALOC_API_KEY and GEMINI_API_KEY in Vercel Environment Variables.</div>`;
         return;
       }
       const q = currentQuestions[currentIndex];
@@ -1252,6 +1272,25 @@
     function toggleFlag() { flaggedQuestions[currentIndex] = !flaggedQuestions[currentIndex]; renderWorkstation(); }
     function submitExam() { isSubmitted = true; clearInterval(timerInterval); renderWorkstation(); }
 
+    document.addEventListener('keydown', (e) => {
+      if (!currentQuestions.length) return;
+      const ws = document.getElementById('workspaceView');
+      const cbtPanel = document.getElementById('panel-cbt');
+      if (!ws || ws.classList.contains('hidden') || !cbtPanel || cbtPanel.classList.contains('hidden')) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      const key = e.key.toUpperCase();
+      const map = { A: 0, B: 1, C: 2, D: 3 };
+      if (key in map && !isSubmitted) {
+        selectOption(map[key]);
+      } else if (key === 'N') {
+        nextQuestion();
+      } else if (key === 'P') {
+        prevQuestion();
+      }
+    });
+
     function explainCurrent() {
       const q = currentQuestions[currentIndex];
       document.getElementById('aiPromptInput').value = `Solve step-by-step:\n${q.question}\nA) ${q.options[0]}  B) ${q.options[1]}  C) ${q.options[2]}  D) ${q.options[3]}`;
@@ -1312,21 +1351,142 @@
       }
     }
 
+    // Scientific Calculator (DEG mode)
     let calcExpr = '';
-    function toggleCalculator() { document.getElementById('calcModal').classList.toggle('hidden'); }
-    function calcAppend(val) { calcExpr += val; document.getElementById('calcDisplay').value = calcExpr; }
-    function calcClear() { calcExpr = ''; document.getElementById('calcDisplay').value = '0'; }
+
+    function syncCalcScreen(displayVal) {
+      const disp = document.getElementById('calcDisplay');
+      const prev = document.getElementById('calcExprPreview');
+      if (prev) prev.value = calcExpr;
+      if (disp) disp.value = displayVal !== undefined ? String(displayVal) : (calcExpr || '0');
+    }
+
+    function evalMathSafe(expr) {
+      const sanitized = String(expr || '0').replace(/[^0-9+\-*/().%eE]/g, '');
+      if (!sanitized) return 0;
+      const val = Function('"use strict";return (' + sanitized + ')')();
+      if (typeof val !== 'number' || !Number.isFinite(val)) throw new Error('Math error');
+      return Number(val.toPrecision(10));
+    }
+
+    function toggleCalculator() {
+      document.getElementById('calcModal').classList.toggle('hidden');
+      syncCalcScreen();
+    }
+
+    function calcAppend(val) {
+      calcExpr += val;
+      syncCalcScreen();
+    }
+
+    function calcBackspace() {
+      calcExpr = calcExpr.slice(0, -1);
+      syncCalcScreen();
+    }
+
+    function calcClear() {
+      calcExpr = '';
+      syncCalcScreen('0');
+    }
+
+    function calcConst(which) {
+      const constantVal = which === 'pi' ? Math.PI : Math.E;
+      calcExpr = calcExpr ? `${calcExpr}*${constantVal}` : String(constantVal);
+      syncCalcScreen(Number(constantVal.toPrecision(10)));
+    }
+
+    function calcSign() {
+      if (!calcExpr) return;
+      try {
+        const current = evalMathSafe(calcExpr);
+        calcExpr = String(-current);
+        syncCalcScreen(calcExpr);
+      } catch {
+        calcClear();
+      }
+    }
+
+    function calcPower2() {
+      try {
+        const base = calcExpr ? evalMathSafe(calcExpr) : 0;
+        const res = evalMathSafe(`(${base})**2`);
+        calcExpr = String(res);
+        syncCalcScreen(res);
+      } catch {
+        syncCalcScreen('Error');
+        calcExpr = '';
+      }
+    }
+
     function calcSqrt() {
       try {
-        calcExpr = String(Math.sqrt(Function('"use strict";return (' + (calcExpr || '0') + ')')()));
-        document.getElementById('calcDisplay').value = calcExpr;
-      } catch { calcClear(); }
+        const val = calcExpr ? evalMathSafe(calcExpr) : 0;
+        if (val < 0) throw new Error('Negative root');
+        const res = Number(Math.sqrt(val).toPrecision(10));
+        calcExpr = String(res);
+        syncCalcScreen(res);
+      } catch {
+        syncCalcScreen('Error');
+        calcExpr = '';
+      }
     }
+
+    function calcInv() {
+      try {
+        const val = calcExpr ? evalMathSafe(calcExpr) : 0;
+        if (val === 0) throw new Error('Division by zero');
+        const res = Number((1 / val).toPrecision(10));
+        calcExpr = String(res);
+        syncCalcScreen(res);
+      } catch {
+        syncCalcScreen('Error');
+        calcExpr = '';
+      }
+    }
+
+    function calcTrig(fn) {
+      try {
+        const deg = calcExpr ? evalMathSafe(calcExpr) : 0;
+        const rad = (deg * Math.PI) / 180;
+        let out = 0;
+        if (fn === 'sin') out = Math.sin(rad);
+        else if (fn === 'cos') out = Math.cos(rad);
+        else if (fn === 'tan') {
+          if (Math.abs(Math.cos(rad)) < 1e-12) throw new Error('Undefined tan');
+          out = Math.tan(rad);
+        }
+        const cleaned = Math.abs(out) < 1e-12 ? 0 : Number(out.toPrecision(10));
+        calcExpr = String(cleaned);
+        syncCalcScreen(cleaned);
+      } catch {
+        syncCalcScreen('Error');
+        calcExpr = '';
+      }
+    }
+
+    function calcLog(fn) {
+      try {
+        const val = calcExpr ? evalMathSafe(calcExpr) : 0;
+        if (val <= 0) throw new Error('Non-positive log');
+        const out = fn === 'log10' ? Math.log10(val) : Math.log(val);
+        const cleaned = Number(out.toPrecision(10));
+        calcExpr = String(cleaned);
+        syncCalcScreen(cleaned);
+      } catch {
+        syncCalcScreen('Error');
+        calcExpr = '';
+      }
+    }
+
     function calcEval() {
       try {
-        calcExpr = String(Function('"use strict";return (' + calcExpr + ')')());
-        document.getElementById('calcDisplay').value = calcExpr;
-      } catch { document.getElementById('calcDisplay').value = 'Error'; calcExpr = ''; }
+        const res = evalMathSafe(calcExpr);
+        calcExpr = String(res);
+        syncCalcScreen(res);
+      } catch {
+        syncCalcScreen('Error');
+        calcExpr = '';
+      }
     }
 
     initApp();
