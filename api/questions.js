@@ -20,6 +20,46 @@ const SUBJECT_MAP = {
   agric: 'agric'
 };
 
+function buildFallbackQuestions(subject, examType, count) {
+  const cleanSubject = subject.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const label = examType.toUpperCase();
+  const items = [];
+
+  for (let i = 1; i <= count; i++) {
+    items.push({
+      id: `${subject}-sample-${i}`,
+      year: `${label} Practice`,
+      question: `[Sample ${label} - ${cleanSubject}] Question ${i}: Which practice best supports accurate exam preparation in ${cleanSubject}?`,
+      options: [
+        'Reviewing core concepts and practicing timed past questions',
+        'Skipping syllabus topics and guessing answers',
+        'Memorizing unrelated facts without checking explanations',
+        'Ignoring time management during mock tests'
+      ],
+      answer: 0,
+      solution: `Consistent practice with ${cleanSubject} questions and reviewing solutions helps build accuracy and speed for ${label}.`
+    });
+  }
+
+  return items;
+}
+
+function parseGeminiJson(rawText) {
+  const cleaned = String(rawText || '')
+    .replace(/```json|```/gi, '')
+    .trim();
+
+  try {
+    const parsed = JSON.parse(cleaned);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    const match = cleaned.match(/\[[\s\S]*\]/);
+    if (!match) return [];
+    const parsed = JSON.parse(match[0]);
+    return Array.isArray(parsed) ? parsed : [];
+  }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
 
@@ -31,7 +71,7 @@ module.exports = async (req, res) => {
 
     const subject = String(req.query.subject || 'mathematics').toLowerCase();
     const examType = String(req.query.type || 'utme').toLowerCase();
-    const requestedCount = Math.min(Number(req.query.count || 10), 40);
+    const requestedCount = Math.min(Math.max(Number(req.query.count || 10) || 10, 1), 40);
 
     let allowedCount = requestedCount;
     if (!user.isPro) {
@@ -49,48 +89,58 @@ module.exports = async (req, res) => {
     let questions = [];
 
     if (alocSubject && process.env.ALOC_API_KEY) {
-      const url = `https://dev.aloc.com.ng/api/v2/m?subject=${alocSubject}&type=${examType}`;
+      const url = `https://dev.aloc.com.ng/api/v2/m?subject=${encodeURIComponent(alocSubject)}&type=${encodeURIComponent(examType)}`;
       const alocRes = await fetch(url, {
         headers: {
           'AccessToken': process.env.ALOC_API_KEY,
           'Accept': 'application/json'
         }
       });
-      const alocData = await alocRes.json();
-      const rawList = Array.isArray(alocData?.data) ? alocData.data : [];
+      if (alocRes.ok) {
+        const alocData = await alocRes.json();
+        const rawList = Array.isArray(alocData?.data) ? alocData.data : [];
 
-      questions = rawList.slice(0, allowedCount).map((item, idx) => {
-        const opts = [
-          item.option?.a || 'Option A',
-          item.option?.b || 'Option B',
-          item.option?.c || 'Option C',
-          item.option?.d || 'Option D'
-        ];
-        const ansLetter = String(item.answer || 'a').toLowerCase().trim();
-        const ansIdx = ['a', 'b', 'c', 'd'].indexOf(ansLetter);
-        return {
-          id: item.id || `${subject}-${idx}`,
-          year: `${examType.toUpperCase()} ${item.examyear || 'Past Q'}`,
-          question: item.question,
-          options: opts,
-          answer: ansIdx >= 0 ? ansIdx : 0,
-          solution: item.solution || ''
-        };
-      });
+        questions = rawList.slice(0, allowedCount).map((item, idx) => {
+          const opts = [
+            item.option?.a || 'Option A',
+            item.option?.b || 'Option B',
+            item.option?.c || 'Option C',
+            item.option?.d || 'Option D'
+          ];
+          const ansLetter = String(item.answer || 'a').toLowerCase().trim();
+          const ansIdx = ['a', 'b', 'c', 'd'].indexOf(ansLetter);
+          return {
+            id: item.id || `${subject}-${idx}`,
+            year: `${examType.toUpperCase()} ${item.examyear || 'Past Q'}`,
+            question: item.question,
+            options: opts,
+            answer: ansIdx >= 0 ? ansIdx : 0,
+            solution: item.solution || ''
+          };
+        });
+      }
     }
 
     // If subject isn't in ALOC (e.g., Fisheries, Animal Husbandry, Marketing, Data Processing), generate via Gemini
     if (questions.length === 0 && process.env.GEMINI_API_KEY) {
       const prompt = `Generate ${allowedCount} authentic Nigerian ${examType.toUpperCase()} multiple-choice past questions for the subject "${subject}". Return ONLY a valid JSON array where each object has: "year" (string, e.g. "${examType.toUpperCase()} Curriculum"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (short step-by-step explanation). No markdown formatting.`;
-      const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      const gemData = await gemRes.json();
-      const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      const cleaned = rawText.replace(/```json|```/g, '').trim();
-      questions = JSON.parse(cleaned);
+      const gemRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        }
+      );
+      if (gemRes.ok) {
+        const gemData = await gemRes.json();
+        const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        questions = parseGeminiJson(rawText).slice(0, allowedCount);
+      }
+    }
+
+    if (questions.length === 0) {
+      questions = buildFallbackQuestions(subject, examType, allowedCount);
     }
 
     // Deduct free trial usage on the server if user is not Pro
