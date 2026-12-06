@@ -1,5 +1,3 @@
-const { supabaseQuery, getAuthenticatedUser } = require('./_lib/security');
-
 const FREE_TRIAL_LIMIT = 5;
 
 const SUBJECT_MAP = {
@@ -117,7 +115,7 @@ async function fetchAlocQuestions(alocSubject, stationExamType, limit = 15) {
   const url = `https://dev.aloc.com.ng/api/v1/questions?${params.toString()}`;
   const res = await fetch(url, {
     headers: {
-      'X-API-Key': process.env.ALOC_API_KEY.trim(),
+      'X-API-Key': String(process.env.ALOC_API_KEY || '').trim(),
       'Accept': 'application/json'
     }
   });
@@ -156,7 +154,7 @@ function mapAlocItems(rawList, subject, rawExamType, allowedCount) {
 
       return {
         id: item.id || `${subject}-${idx}`,
-        year: `${(item.exam_type \vert{}\vert{} item.examType \vert{}\vert{} rawExamType).toUpperCase()}${item.year || item.examyear || 'Past Q'}`,
+        year: `${(item.exam_type || item.examType || rawExamType).toUpperCase()} ${item.year || item.examyear || 'Past Q'}`,
         question: item.text || item.question || '',
         image: cleanImg,
         options: opts,
@@ -171,15 +169,26 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
 
   try {
+    let supabaseQuery = null;
+    let getAuthenticatedUser = null;
+    try {
+      const sec = require('./_lib/security');
+      supabaseQuery = sec.supabaseQuery;
+      getAuthenticatedUser = sec.getAuthenticatedUser;
+    } catch (e) {
+      return res.status(500).json({ error: `Security module error: ${e.message}` });
+    }
+
     const user = await getAuthenticatedUser(req);
     if (!user) {
       return res.status(401).json({ error: 'Please create a free account or log in to practice.' });
     }
 
-    const subject = String(req.query.subject || 'mathematics').toLowerCase().trim();
-    const rawExamType = String(req.query.type || 'utme').toLowerCase().trim();
+    const query = req.query || {};
+    const subject = String(query.subject || 'mathematics').toLowerCase().trim();
+    const rawExamType = String(query.type || 'utme').toLowerCase().trim();
     const stationExamType = EXAM_TYPE_MAP[rawExamType] || 'jamb';
-    const requestedCount = Math.min(Math.max(Number(req.query.count || 10) || 10, 1), 15);
+    const requestedCount = Math.min(Math.max(Number(query.count || 10) || 10, 1), 15);
 
     let allowedCount = requestedCount;
     if (!user.isPro) {
@@ -206,65 +215,81 @@ module.exports = async (req, res) => {
     };
 
     if (process.env.ALOC_API_KEY) {
-      let alocResult = await fetchAlocQuestions(alocSubject, stationExamType, 15);
-      let rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
+      try {
+        let alocResult = await fetchAlocQuestions(alocSubject, stationExamType, 15);
+        let rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
 
-      if (alocResult.ok && rawList.length === 0) {
-        alocResult = await fetchAlocQuestions(alocSubject, '', 15);
-        rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
-      }
+        if (alocResult.ok && rawList.length === 0) {
+          alocResult = await fetchAlocQuestions(alocSubject, '', 15);
+          rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
+        }
 
-      debug.alocStatus = alocResult.status;
+        debug.alocStatus = alocResult.status;
 
-      if (!alocResult.ok) {
-        debug.alocMessage =
-          alocResult.data?.message ||
-          alocResult.data?.error?.message ||
-          alocResult.data?.error ||
-          `ALOC HTTP ${alocResult.status}`;
-      } else if (rawList.length === 0) {
-        debug.alocMessage = alocResult.data?.message || 'ALOC returned 0 questions for this subject';
-      } else {
-        questions = mapAlocItems(rawList, subject, rawExamType, allowedCount);
-        if (questions.length > 0) sourceUsed = 'aloc';
+        if (!alocResult.ok) {
+          debug.alocMessage =
+            alocResult.data?.message ||
+            alocResult.data?.error?.message ||
+            alocResult.data?.error ||
+            `ALOC HTTP ${alocResult.status}`;
+        } else if (rawList.length === 0) {
+          debug.alocMessage = alocResult.data?.message || 'ALOC returned 0 questions for this subject';
+        } else {
+          questions = mapAlocItems(rawList, subject, rawExamType, allowedCount);
+          if (questions.length > 0) sourceUsed = 'aloc';
+        }
+      } catch (alocErr) {
+        debug.alocMessage = alocErr.message || 'ALOC fetch failed';
       }
     }
 
     if (questions.length === 0 && process.env.GEMINI_API_KEY) {
-      const seed = Math.floor(Math.random() * 100000);
-      const prompt = `Generate ${allowedCount} authentic, exam-standard Nigerian${rawExamType.toUpperCase()} objective past questions for "${subject}" (seed ${seed}). Return ONLY a valid JSON array where each item has: "year" (e.g. "${rawExamType.toUpperCase()} Practice"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (clear step-by-step explanation). No markdown.`;
+      try {
+        const seed = Math.floor(Math.random() * 100000);
+        const prompt = `Generate ${allowedCount} authentic, exam-standard Nigerian ${rawExamType.toUpperCase()} objective past questions for "${subject}" (seed ${seed}). Return ONLY a valid JSON array where each item has: "year" (e.g. "${rawExamType.toUpperCase()} Practice"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (clear step-by-step explanation). No markdown.`;
 
-      const gemRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY.trim())}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        }
-      );
+        const gemRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY.trim())}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }
+        );
 
-      debug.geminiStatus = gemRes.status;
-      const gemData = await gemRes.json().catch(() => ({}));
+        debug.geminiStatus = gemRes.status;
+        const gemData = await gemRes.json().catch(() => ({}));
 
-      if (!gemRes.ok) {
-        debug.geminiMessage = gemData?.error?.message || `Gemini HTTP ${gemRes.status}`;
-      } else {
-        const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        questions = shuffleArray(parseGeminiJson(rawText)).slice(0, allowedCount);
-        if (questions.length > 0) {
-          sourceUsed = 'gemini';
+        if (!gemRes.ok) {
+          debug.geminiMessage = gemData?.error?.message || `Gemini HTTP ${gemRes.status}`;
         } else {
-          debug.geminiMessage = 'Gemini response was not valid JSON array';
+          const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+          questions = shuffleArray(parseGeminiJson(rawText)).slice(0, allowedCount);
+          if (questions.length > 0) {
+            sourceUsed = 'gemini';
+          } else {
+            debug.geminiMessage = 'Gemini response was not valid JSON array';
+          }
         }
+      } catch (gemErr) {
+        debug.geminiMessage = gemErr.message || 'Gemini fetch failed';
       }
     }
 
     if (questions.length === 0) {
       return res.status(502).json({
-        error: `Could not fetch real questions. ALOC: ${debug.alocMessage || 'No key'} | Gemini: ${debug.geminiMessage \vert{}\vert{} 'No key'}`, debug }); }  let updatedUsed = user.free_questions_used \vert{}\vert{} 0; if (!user.isPro && questions.length > 0) { updatedUsed += questions.length; await supabaseQuery(`users?id=eq.${user.id}`, {
+        error: `Could not fetch real questions. ALOC: ${debug.alocMessage || 'No key'} | Gemini: ${debug.geminiMessage || 'No key'}`,
+        debug
+      });
+    }
+
+    let updatedUsed = user.free_questions_used || 0;
+    if (!user.isPro && questions.length > 0 && typeof supabaseQuery === 'function') {
+      updatedUsed += questions.length;
+      await supabaseQuery(`users?id=eq.${user.id}`, {
         method: 'PATCH',
         body: JSON.stringify({ free_questions_used: updatedUsed })
-      });
+      }).catch(() => {});
     }
 
     return res.status(200).json({
