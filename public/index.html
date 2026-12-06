@@ -1187,6 +1187,18 @@
       const m = String(Math.floor(secondsRemaining / 60)).padStart(2, '0');
       const s = String(secondsRemaining % 60).padStart(2, '0');
 
+      const mentionsDiagram = /\b(diagram|venn|figure|graph|chart|drawing|sketch|illustration)\b/i.test(q.question || '');
+      const diagramHtml = q.image
+        ? `<div class="bg-[#FAF9F6] border border-stone-200 p-3 flex justify-center">
+             <img src="${q.image}" alt="Question diagram" onerror="this.parentElement.innerHTML='<span class=\\'font-mono text-xs text-amber-800\\'>Diagram image unavailable from source — tap Get Solution & Breakdown for help.</span>'" class="max-h-64 w-auto object-contain" />
+           </div>`
+        : mentionsDiagram
+          ? `<div class="bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+               <span><strong>Note:</strong> This past-question record did not include a diagram image from the question bank.</span>
+               <button type="button" onclick="explainCurrent()" class="font-bold underline text-[#0E3B2C]">Get Solution & Breakdown →</button>
+             </div>`
+          : '';
+
       let resultStrip = '';
       if (isSubmitted) {
         let score = 0;
@@ -1215,6 +1227,7 @@
         </div>
         <div class="grid lg:grid-cols-12">
           <div class="lg:col-span-8 p-6 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200">
+            ${diagramHtml}
             <p class="text-base font-medium text-[#110F0D] leading-relaxed">${q.question}</p>
             <div class="space-y-2.5">
               ${q.options.map((opt, idx) => {
