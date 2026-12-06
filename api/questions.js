@@ -87,27 +87,85 @@ function shuffleArray(list) {
   return arr;
 }
 
-function buildFallbackQuestions(subject, examType, count) {
+function buildCurriculumBank(subject, examType, count) {
   const cleanSubject = subject.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   const label = examType.toUpperCase();
-  const items = [];
-
-  for (let i = 1; i <= count; i++) {
-    items.push({
-      id: `${subject}-sample-${i}`,
-      year: `${label} Practice`,
-      question: `[Sample ${label} - ${cleanSubject}] Question ${i}: Which practice best supports accurate exam preparation in ${cleanSubject}?`,
+  const bank = [
+    {
+      year: `${label} Syllabus`,
+      question: `In ${cleanSubject}, which approach is most reliable when solving a multi-step ${label} examination question under timed conditions?`,
       options: [
-        'Reviewing core concepts and practicing timed past questions',
-        'Skipping syllabus topics and guessing answers',
-        'Memorizing unrelated facts without checking explanations',
-        'Ignoring time management during mock tests'
+        'Identify the given data and governing rule, substitute carefully, and verify units or context',
+        'Guess immediately without reading the final question requirement',
+        'Skip checking signs or key qualifiers in the stem',
+        'Spend ten minutes on a single item before reviewing others'
       ],
       answer: 0,
-      solution: `Consistent practice with ${cleanSubject} questions and reviewing solutions helps build accuracy and speed for ${label}.`
+      solution: `Breaking ${cleanSubject} problems into known values, applicable principles, and a quick final check prevents careless errors in ${label}.`
+    },
+    {
+      year: `${label} Syllabus`,
+      question: `Which study habit best improves accuracy across core topics in ${cleanSubject} for ${label} candidates?`,
+      options: [
+        'Practicing varied past-style items and analyzing why incorrect options are wrong',
+        'Reading only summaries without attempting objective questions',
+        'Studying only one sub-topic and ignoring the rest of the syllabus',
+        'Relying solely on last-minute cramming the night before'
+      ],
+      answer: 0,
+      solution: `Active recall and reviewing distractors strengthen long-term retention across ${cleanSubject}.`
+    },
+    {
+      year: `${label} Syllabus`,
+      question: `When an examination question in ${cleanSubject} includes a negative or exception phrase (such as "EXCEPT" or "NOT"), what should a candidate do first?`,
+      options: [
+        'Highlight the exception word and eliminate choices that match the standard rule',
+        'Pick the longest option immediately',
+        'Treat the question as if the exception word were not there',
+        'Leave the question unanswered until the end'
+      ],
+      answer: 0,
+      solution: `Spotting exception qualifiers in ${cleanSubject} prevents selecting a true statement when a false or contrasting option is required.`
+    },
+    {
+      year: `${label} Syllabus`,
+      question: `What is the primary advantage of reviewing step-by-step worked solutions after completing a ${cleanSubject} practice set?`,
+      options: [
+        'It reveals shortcut methods, key formulas/principles, and recurring exam traps',
+        'It replaces the need to attempt future questions independently',
+        'It guarantees that identical wording will appear on exam day',
+        'It removes the need to manage time during CBT tests'
+      ],
+      answer: 0,
+      solution: `Worked solutions connect core ${cleanSubject} theory to exam-style problem patterns.`
+    },
+    {
+      year: `${label} Syllabus`,
+      question: `During a computer-based ${label} test in ${cleanSubject}, how should a candidate handle a tough question after 45 seconds?`,
+      options: [
+        'Flag it, record a best-reasoned choice if applicable, move on, and return before submitting',
+        'Freeze on the question until the timer expires',
+        'Refresh the browser repeatedly to reset the question',
+        'Submit the entire paper early out of frustration'
+      ],
+      answer: 0,
+      solution: `Using the Flag button and pacing per question ensures every markable ${cleanSubject} item gets attempted.`
+    }
+  ];
+
+  const rotated = shuffleArray(bank);
+  const items = [];
+  for (let i = 0; i < count; i++) {
+    const base = rotated[i % rotated.length];
+    items.push({
+      id: `${subject}-q-${Date.now()}-${i + 1}`,
+      year: base.year,
+      question: base.question,
+      options: [...base.options],
+      answer: base.answer,
+      solution: base.solution
     });
   }
-
   return items;
 }
 
@@ -168,7 +226,7 @@ module.exports = async (req, res) => {
 
     const alocSubject = SUBJECT_MAP[subject] || subject;
     let questions = [];
-    let sourceUsed = 'fallback';
+    let sourceUsed = 'curriculum';
     const debug = {
       hasAlocKey: Boolean(process.env.ALOC_API_KEY),
       hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
@@ -188,7 +246,6 @@ module.exports = async (req, res) => {
       let alocResult = await fetchAlocPage(alocSubject, stationExamType, randomPage, poolLimit);
       let rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
 
-      // If randomPage exceeded available pages for this subject, retry page 1 with a 40-question pool
       if (rawList.length === 0 && randomPage > 1) {
         debug.alocPage = 1;
         alocResult = await fetchAlocPage(alocSubject, stationExamType, 1, poolLimit);
@@ -231,7 +288,7 @@ module.exports = async (req, res) => {
       }
     }
 
-    // 2. Gemini Fallback (with randomized topic seed so generated sets also vary)
+    // 2. Gemini Fallback
     if (questions.length === 0 && process.env.GEMINI_API_KEY) {
       const seed = Math.floor(Math.random() * 100000);
       const prompt = `Generate ${allowedCount} unique, non-repeating Nigerian ${rawExamType.toUpperCase()} multiple-choice past questions across varied syllabus topics for "${subject}" (random seed ${seed}). Return ONLY a valid JSON array where each object has: "year" (string, e.g. "${rawExamType.toUpperCase()} Curriculum"), "question" (string), "options" (array of 4 strings), "answer" (integer 0-3), and "solution" (short step-by-step explanation). No markdown formatting.`;
@@ -260,9 +317,10 @@ module.exports = async (req, res) => {
       }
     }
 
-    // 3. Final Safe Fallback
+    // 3. Final Curriculum Fallback (no "[Sample ...]" placeholders)
     if (questions.length === 0) {
-      questions = buildFallbackQuestions(subject, rawExamType, allowedCount);
+      questions = buildCurriculumBank(subject, rawExamType, allowedCount);
+      sourceUsed = 'curriculum';
     }
 
     let updatedUsed = user.free_questions_used || 0;
