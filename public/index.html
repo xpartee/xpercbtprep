@@ -182,7 +182,6 @@
 
     <!-- Hero Section with Live Playable Mini-CBT Card -->
     <section class="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24">
-      <!-- Subtle Organic Background Wash -->
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
         <div class="animate-blob absolute -top-24 right-[8%] w-[440px] h-[440px] rounded-full bg-emerald-100/65 blur-3xl"></div>
         <div class="animate-blob absolute top-40 -left-24 w-[360px] h-[360px] rounded-full bg-amber-100/60 blur-3xl" style="animation-delay: 3s;"></div>
@@ -222,7 +221,6 @@
 
         <!-- Right Column: Live Interactive Mini-CBT Playground -->
         <div class="lg:col-span-6 relative reveal-up is-visible" style="transition-delay: 120ms;">
-          <!-- Floating Status Pill Top-Right -->
           <div class="hidden sm:flex float-slow items-center gap-2.5 bg-white border border-stone-200/90 rounded-2xl px-4 py-2.5 soft-shadow absolute -top-5 -right-2 z-20">
             <span class="text-base">🔥</span>
             <div class="text-xs">
@@ -231,9 +229,7 @@
             </div>
           </div>
 
-          <!-- Interactive CBT Card -->
           <div class="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-7 soft-shadow space-y-5 relative z-10">
-            <!-- Subject Switcher Pills -->
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
               <div class="flex items-center gap-1.5" id="heroDemoTabs">
                 <button type="button" onclick="setHeroDemoQuestion(0)" class="hero-demo-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0B4F3E] text-white transition">Mathematics</button>
@@ -243,11 +239,9 @@
               <span class="font-mono text-xs font-semibold bg-emerald-50 text-[#0B4F3E] px-2.5 py-1 rounded-lg">JAMB UTME</span>
             </div>
 
-            <!-- Question Body -->
             <div id="heroDemoBody" class="space-y-4"></div>
           </div>
 
-          <!-- Floating Bottom-Left Readiness Badge -->
           <div class="hidden sm:flex float-delayed items-center gap-3 bg-white border border-stone-200/90 rounded-2xl px-4 py-2.5 soft-shadow absolute -bottom-5 -left-3 z-20">
             <div class="w-8 h-8 rounded-xl bg-emerald-100 text-[#0B4F3E] font-display font-extrabold text-xs flex items-center justify-center">312</div>
             <div class="text-xs">
@@ -400,7 +394,6 @@
         </div>
 
         <div class="grid md:grid-cols-3 gap-6 items-stretch">
-          <!-- Free Starter -->
           <div class="reveal-up spring-card bg-white border border-stone-200/90 rounded-3xl p-7 flex flex-col justify-between space-y-7">
             <div class="space-y-3">
               <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Starter Trial</span>
@@ -419,7 +412,6 @@
             </button>
           </div>
 
-          <!-- 30-Day Pass -->
           <div class="reveal-up spring-card bg-white border-2 border-[#0B4F3E] rounded-3xl p-7 flex flex-col justify-between space-y-7 soft-shadow" style="transition-delay: 90ms;">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
@@ -444,7 +436,6 @@
             </button>
           </div>
 
-          <!-- Full Season Pass -->
           <div class="reveal-up spring-card bg-[#0B4F3E] text-white rounded-3xl p-7 flex flex-col justify-between space-y-7 soft-shadow" style="transition-delay: 180ms;">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
@@ -1490,7 +1481,6 @@
 
       container.innerHTML = `
         <div class="p-5 sm:p-8 space-y-6 animate-pop">
-          <!-- Warm Academic Hero Banner -->
           <div class="bg-[#0B4F3E] text-white rounded-3xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div class="space-y-2">
               <span class="inline-block bg-white/15 text-emerald-100 text-[11px] font-semibold px-3 py-1 rounded-full">
@@ -1515,7 +1505,6 @@
             </div>
           </div>
 
-          <!-- 4 Curved Metric Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div class="bg-[#F9FAF8] border border-stone-200/80 rounded-2xl p-4">
               <div class="text-[11px] font-semibold text-[#52605A]">Daily Streak</div>
@@ -1539,7 +1528,6 @@
             </div>
           </div>
 
-          <!-- Subject Accuracy & Recent Sessions -->
           <div class="grid lg:grid-cols-2 gap-5">
             <div class="border border-stone-200/90 rounded-2xl p-5 space-y-3">
               <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
@@ -2294,6 +2282,27 @@
       const answeredCount = Object.keys(selectedAnswers).length;
       const progressPct = Math.round((answeredCount / currentQuestions.length) * 100);
 
+      // Section / Oral English Instruction Banner
+      const cleanQ = String(q.question || '').trim();
+      const rawSection = String(q.section || q.instruction || '').trim();
+      const isSingleWordEnglish =
+        String(q.subject || '').toLowerCase() === 'english' &&
+        !rawSection &&
+        /^[A-Za-z'-]+$/.test(cleanQ);
+
+      const instructionText = rawSection
+        ? rawSection
+        : isSingleWordEnglish
+          ? 'Oral English: From the words lettered A to D, choose the word that has the same pronunciation (homophone) or rhymes with the given word.'
+          : '';
+
+      const instructionHtml = instructionText
+        ? `<div class="bg-amber-50 border border-amber-200/90 rounded-2xl px-4 py-3 text-xs text-amber-950 leading-relaxed">
+             <span class="font-bold uppercase tracking-wider text-[10px] text-amber-800 block mb-0.5">Section Instruction</span>
+             ${formatRichMathHtml(instructionText)}
+           </div>`
+        : '';
+
       // Authentic JAMB Subject Switcher Tabs when in 4-subject mode
       const uniqueSubjects = [];
       currentQuestions.forEach(item => {
@@ -2397,6 +2406,7 @@
         </div>
         <div class="grid lg:grid-cols-12">
           <div class="lg:col-span-8 p-5 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200/80 min-w-0">
+            ${instructionHtml}
             ${visualHtml}
             <div class="text-base font-medium text-[#121715] leading-relaxed min-w-0 break-words">${formatRichMathHtml(q.question)}</div>
             <div class="space-y-2.5">
@@ -2559,7 +2569,8 @@
     function explainCurrent() {
       const q = currentQuestions[currentIndex];
       if (!q) return;
-      const contextPrompt = `Explain this question step-by-step and tell me which option is correct:\n${q.question}\nA) ${q.options[0]}  B) ${q.options[1]}  C) ${q.options[2]}  D) ${q.options[3]}`;
+      const secLine = q.section ? `Instruction: ${q.section}\n` : '';
+      const contextPrompt = `Explain this question step-by-step and tell me which option is correct:\n${secLine}${q.question}\nA) ${q.options[0]}  B) ${q.options[1]}  C) ${q.options[2]}  D) ${q.options[3]}`;
       document.getElementById('aiPromptInput').value = contextPrompt;
       switchTab('tutor');
       askAiTutor();
