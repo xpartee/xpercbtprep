@@ -1,389 +1,214 @@
-const FREE_TRIAL_LIMIT = 5;
+import { createClient } from '@supabase/supabase-js';
+import jwt from 'jsonwebtoken';
+
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+
+const ALOC_TOKEN = process.env.ALOC_ACCESS_TOKEN || '';
 
 const SUBJECT_MAP = {
   mathematics: 'mathematics',
-  maths: 'mathematics',
-  mth: 'mathematics',
   english: 'english',
-  'use of english': 'english',
-  'use-of-english': 'english',
-  'english language': 'english',
-  eng: 'english',
   physics: 'physics',
-  phy: 'physics',
   chemistry: 'chemistry',
-  chm: 'chemistry',
   biology: 'biology',
-  bio: 'biology',
-  'further mathematics': 'furthermaths',
-  'further-mathematics': 'furthermaths',
-  'further maths': 'furthermaths',
-  further_mathematics: 'furthermaths',
-  fmt: 'furthermaths',
-  'agricultural science': 'agric',
-  'agricultural-science': 'agric',
+  further_mathematics: 'furthermathematics',
   agric: 'agric',
-  agr: 'agric',
-  'financial accounting': 'accounting',
-  'financial-accounting': 'accounting',
   accounting: 'accounting',
-  acc: 'accounting',
   commerce: 'commerce',
-  com: 'commerce',
   economics: 'economics',
-  eco: 'economics',
   marketing: 'marketing',
-  mkt: 'marketing',
   government: 'government',
-  gov: 'government',
-  'civic education': 'civiledu',
-  'civic-education': 'civiledu',
-  civic: 'civiledu',
-  civ: 'civiledu',
-  geography: 'geography',
-  geo: 'geography',
-  'literature-in-english': 'englishlit',
-  'literature in english': 'englishlit',
-  literature: 'englishlit',
-  lit: 'englishlit',
-  'christian religious studies': 'crk',
-  'christian-religious-studies': 'crk',
+  literature: 'literature',
   crs: 'crk',
-  'islamic religious studies': 'irk',
-  'islamic-religious-studies': 'irk',
   irs: 'irk',
-  'animal husbandry': 'animalhusbandry',
-  'animal-husbandry': 'animalhusbandry',
-  animal_husbandry: 'animalhusbandry',
-  anh: 'animalhusbandry',
-  fisheries: 'fisheries',
-  fsh: 'fisheries',
-  'data processing': 'dataprocessing',
-  'data-processing': 'dataprocessing',
+  civic: 'civiceducation',
+  geography: 'geography',
   data_processing: 'dataprocessing',
-  data: 'dataprocessing',
-  dp: 'dataprocessing'
+  animal_husbandry: 'animalhusbandry',
+  fisheries: 'fisheries'
 };
 
-const EXAM_TYPE_MAP = {
-  utme: 'jamb',
-  jamb: 'jamb',
-  wassce: 'waec',
-  waec: 'waec',
-  neco: 'neco',
-  'post-utme': 'post_utme',
-  post_utme: 'post_utme',
-  postutme: 'post_utme'
-};
+function inferSectionInstruction(subject, rawQuestion, rawSection) {
+  const existing = String(rawSection || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (existing) return existing;
 
-const NEEDS_DIAGRAM_REGEX = /\b(diagram|venn|figure|graph|chart|drawing|sketch|illustration|illustrate|illustrated|illustrates|depict|depicted|depicts|shown|table below|table above|map above|map below|circuit above|circuit below)\b/i;
+  const subj = String(subject || '').toLowerCase().trim();
+  const qText = String(rawQuestion || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
-function shuffleArray(list) {
-  const arr = [...list];
-  for (let i = arr.length - 1; i > 0; i--) {
+  if (subj === 'english') {
+    if (/^[A-Za-z'-]+$/.test(qText)) {
+      return 'Oral English: From the words lettered A to D, choose the word that has the same pronunciation (homophone) or rhymes with the given word.';
+    }
+    if (/^[A-Za-z'-]+(?:\s+[A-Za-z'-]+){1,2}$/.test(qText) && !qText.includes('_')) {
+      return 'Lexis & Oral English: Choose the option nearest in meaning, opposite in meaning, or matching the stress/sound pattern of the given expression.';
+    }
+  }
+  return '';
+}
+
+function normalizeAlocQuestion(item, subjectKey, examType) {
+  const optObj = item.option || {};
+  const options = [
+    String(optObj.a ?? '').trim(),
+    String(optObj.b ?? '').trim(),
+    String(optObj.c ?? '').trim(),
+    String(optObj.d ?? '').trim()
+  ];
+
+  const ansLetter = String(item.answer || 'a').trim().toLowerCase();
+  const answerMap = { a: 0, b: 1, c: 2, d: 3 };
+  const answer = ansLetter in answerMap ? answerMap[ansLetter] : 0;
+
+  const rawQ = String(item.question || '').trim();
+  const section = inferSectionInstruction(subjectKey, rawQ, item.section || item.instruction || '');
+
+  return {
+    id: String(item.id || `${subjectKey}-${Math.random().toString(36).slice(2, 9)}`),
+    subject: subjectKey,
+    year: `${String(item.examtype || examType || 'UTME').toUpperCase()} ${item.examyear || ''}`.trim(),
+    section,
+    question: rawQ,
+    options,
+    answer,
+    solution: String(item.solution || '').trim(),
+    image: item.image && String(item.image).startsWith('http') ? String(item.image).trim() : '',
+    svg: ''
+  };
+}
+
+async function fetchFromAloc(subjectKey, examType, count) {
+  const alocSubject = SUBJECT_MAP[subjectKey] || subjectKey;
+  const alocType = examType === 'wassce' ? 'wassce' : examType === 'neco' ? 'neco' : 'utme';
+  const target = Math.min(40, Math.max(1, Number(count) || 10));
+
+  const headers = { Accept: 'application/json' };
+  if (ALOC_TOKEN) headers['AccessToken'] = ALOC_TOKEN;
+
+  const url = `https://questions.aloc.com.ng/api/v2/m?subject=${encodeURIComponent(alocSubject)}&type=${encodeURIComponent(alocType)}`;
+  const res = await fetch(url, { headers });
+  if (!res.ok) {
+    throw new Error(`Question bank temporarily busy (${res.status}). Please retry.`);
+  }
+
+  const payload = await res.json();
+  const list = Array.isArray(payload?.data) ? payload.data : [];
+
+  const valid = list
+    .map(item => normalizeAlocQuestion(item, subjectKey, alocType))
+    .filter(q => q.question && q.options.every(o => o.length > 0));
+
+  // Shuffle so candidates get fresh combinations
+  for (let i = valid.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+    [valid[i], valid[j]] = [valid[j], valid[i]];
   }
-  return arr;
+
+  return valid.slice(0, target);
 }
 
-function sanitizeSvg(rawSvg) {
-  if (!rawSvg || typeof rawSvg !== 'string') return '';
-  const match = rawSvg.match(/<svg[\s\S]*<\/svg>/i);
-  if (!match) return '';
-  return match[0]
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
-    .replace(/\son\w+\s*=\s*(['"])[\s\S]*?\1/gi, '')
-    .replace(/javascript:/gi, '');
-}
-
-function parseJsonArray(rawText) {
-  const cleaned = String(rawText || '')
-    .replace(/```json|```/gi, '')
-    .trim();
+export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   try {
-    const parsed = JSON.parse(cleaned);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    const match = cleaned.match(/\[[\s\S]*\]/);
-    if (!match) return [];
-    const parsed = JSON.parse(match[0]);
-    return Array.isArray(parsed) ? parsed : [];
-  }
-}
-
-async function callGemini(prompt, apiKey) {
-  const gemRes = await fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }]
-      })
-    }
-  );
-  if (!gemRes.ok) return '';
-  const gemData = await gemRes.json().catch(() => ({}));
-  return gemData?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-}
-
-async function fetchAlocQuestions(alocSubject, stationExamType, limit = 15) {
-  const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 15);
-  const params = new URLSearchParams({
-    subject: alocSubject,
-    limit: String(safeLimit),
-    random: 'true'
-  });
-  if (stationExamType) {
-    params.set('examType', stationExamType);
-  }
-
-  const url = `https://dev.aloc.com.ng/api/v1/questions?${params.toString()}`;
-  const res = await fetch(url, {
-    headers: {
-      'X-API-Key': String(process.env.ALOC_API_KEY || '').trim(),
-      'Accept': 'application/json'
-    }
-  });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, data };
-}
-
-function mapRawItems(rawList, subject, rawExamType) {
-  return rawList
-    .map((item, idx) => {
-      const optObj = item.options || item.option || {};
-      const opts = Array.isArray(optObj)
-        ? optObj.slice(0, 4)
-        : [
-            optObj.a || optObj.A || 'Option A',
-            optObj.b || optObj.B || 'Option B',
-            optObj.c || optObj.C || 'Option C',
-            optObj.d || optObj.D || 'Option D'
-          ];
-
-      const rawAns = String(item.correct_answer || item.answer || 'a').toLowerCase().trim();
-      const ansIdx = ['a', 'b', 'c', 'd'].indexOf(rawAns);
-
-      const rawImg =
-        item.image ||
-        item.img ||
-        item.diagram ||
-        item.question_image ||
-        item.image_url ||
-        '';
-      const cleanImg =
-        typeof rawImg === 'string' && /^https?:\/\//i.test(rawImg.trim())
-          ? rawImg.trim()
-          : '';
-
-      const cleanSvg = sanitizeSvg(item.svg || '');
-
-      return {
-        id: item.id || `${subject}-${idx}`,
-        subject,
-        year: item.year_label || `${(item.exam_type || item.examType || rawExamType).toUpperCase()} ${item.year || item.examyear || 'Past Q'}`,
-        question: item.text || item.question || '',
-        image: cleanImg,
-        svg: cleanSvg,
-        options: opts,
-        answer: typeof item.answer === 'number' ? item.answer : (ansIdx >= 0 ? ansIdx : 0),
-        solution: item.explanation || item.solution || ''
-      };
-    })
-    .filter(q => q.question && Array.isArray(q.options) && q.options.length >= 4);
-}
-
-async function enrichMissingDiagramsWithGemini(questions, subject, rawExamType, apiKey) {
-  if (!apiKey) return questions;
-
-  const missingIndices = questions
-    .map((q, idx) => (!q.image && !q.svg && NEEDS_DIAGRAM_REGEX.test(q.question) ? idx : -1))
-    .filter(idx => idx !== -1)
-    .slice(0, 6);
-
-  if (!missingIndices.length) return questions;
-
-  const itemsForDiagram = missingIndices.map(idx => ({
-    index: idx,
-    subject: questions[idx].subject || subject,
-    question: questions[idx].question,
-    options: questions[idx].options,
-    correctAnswer: questions[idx].options[questions[idx].answer] || ''
-  }));
-
-  const prompt = `You are a strict Nigerian ${rawExamType.toUpperCase()} exam diagram illustrator.
-For each item below, draw an accurate, clear, well-labeled inline <svg viewBox="0 0 420 220" width="100%" height="220" xmlns="http://www.w3.org/2000/svg">...</svg> diagram that genuinely matches the question, subject, and answer without overlapping text or messy shapes.
-Return ONLY a valid JSON array (no markdown) with objects containing: "index" (number) and "svg" (string).
-Items: ${JSON.stringify(itemsForDiagram)}`;
-
-  try {
-    const rawText = await callGemini(prompt, apiKey);
-    const parsed = parseJsonArray(rawText || '[]');
-
-    const updated = [...questions];
-    for (const entry of parsed) {
-      const idx = Number(entry?.index);
-      const svg = sanitizeSvg(entry?.svg || '');
-      if (Number.isInteger(idx) && updated[idx] && svg) {
-        updated[idx] = { ...updated[idx], svg };
-      }
-    }
-    return updated;
-  } catch {
-    return questions;
-  }
-}
-
-async function generateTopicPaperWithGemini(subject, topic, rawExamType, count, apiKey) {
-  if (!apiKey) return [];
-
-  const seed = Math.floor(Math.random() * 100000);
-  const prompt = `Generate ${count} authentic, accurate Nigerian ${rawExamType.toUpperCase()} multiple-choice questions on "${subject}" focused on "${topic}" (seed ${seed}).
-Use clean LaTeX ($...$ for inline, $$...$$ for display) for any mathematical expressions, fractions, powers, or equations.
-For any question that involves a Venn diagram, set, geometric figure, graph, or physics/biology/chemistry diagram, include a clean, accurate inline <svg viewBox="0 0 420 220" width="100%" height="220" xmlns="http://www.w3.org/2000/svg">...</svg> in "svg" with clear labels and no overlapping text. For non-diagram questions, set "svg" to "".
-Return ONLY a valid JSON array (no markdown) where each item has:
-- "year_label": "${rawExamType.toUpperCase()} Past Q"
-- "question": string
-- "svg": string
-- "options": array of 4 strings
-- "answer": integer 0-3
-- "solution": string`;
-
-  const rawText = await callGemini(prompt, apiKey);
-  return mapRawItems(parseJsonArray(rawText || '[]'), subject, rawExamType);
-}
-
-async function fetchSingleSubjectBatch(subject, topic, rawExamType, stationExamType, count, apiKey) {
-  let list = [];
-  const isSpecificVisualTopic = topic && topic.toLowerCase() !== 'all';
-
-  if (isSpecificVisualTopic && apiKey) {
-    const topicQs = await generateTopicPaperWithGemini(subject, topic, rawExamType, count, apiKey);
-    list = [...list, ...shuffleArray(topicQs).slice(0, count)];
-  }
-
-  if (list.length < count && process.env.ALOC_API_KEY) {
-    const alocSubject = SUBJECT_MAP[subject] || subject;
-    let alocResult = await fetchAlocQuestions(alocSubject, stationExamType, 15);
-    let rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
-
-    if (alocResult.ok && rawList.length === 0) {
-      alocResult = await fetchAlocQuestions(alocSubject, '', 15);
-      rawList = alocResult.ok && Array.isArray(alocResult.data?.data) ? alocResult.data.data : [];
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+    if (!token) {
+      return res.status(401).json({ error: 'Please sign in to access CBT papers.' });
     }
 
-    if (alocResult.ok && rawList.length > 0) {
-      const needed = count - list.length;
-      const mapped = shuffleArray(mapRawItems(rawList, subject, rawExamType)).slice(0, needed);
-      list = [...list, ...mapped];
-    }
-  }
-
-  if (list.length < count && apiKey) {
-    const needed = count - list.length;
-    const extra = await generateTopicPaperWithGemini(subject, 'Mixed Exam Topics', rawExamType, needed, apiKey);
-    list = [...list, ...extra.slice(0, needed)];
-  }
-
-  return list.slice(0, count);
-}
-
-module.exports = async (req, res) => {
-  res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-
-  try {
-    let supabaseQuery = null;
-    let getAuthenticatedUser = null;
+    let decoded;
     try {
-      const sec = require('./_lib/security');
-      supabaseQuery = sec.supabaseQuery;
-      getAuthenticatedUser = sec.getAuthenticatedUser;
-    } catch (e) {
-      return res.status(500).json({ error: `Security module error: ${e.message}` });
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch {
+      return res.status(401).json({ error: 'Session expired. Please sign in again.' });
     }
 
-    const user = await getAuthenticatedUser(req);
-    if (!user) {
-      return res.status(401).json({ error: 'Please create a free account or log in to practice.' });
+    const { data: user, error: userErr } = await supabase
+      .from('users')
+      .select('id, email, plan, pro_expires_at, free_questions_used')
+      .eq('id', decoded.userId)
+      .single();
+
+    if (userErr || !user) {
+      return res.status(401).json({ error: 'Candidate profile not found.' });
     }
 
-    const geminiApiKey = String(process.env.GEMINI_API_KEY || '').trim();
-    const query = req.query || {};
-    const subject = String(query.subject || 'mathematics').toLowerCase().trim();
-    const subjectsParam = String(query.subjects || '').trim();
-    const topic = String(query.topic || 'all').trim();
-    const rawExamType = String(query.type || 'utme').toLowerCase().trim();
-    const stationExamType = EXAM_TYPE_MAP[rawExamType] || 'jamb';
-    const requestedCount = Math.min(Math.max(Number(query.count || 10) || 10, 1), 60);
+    const isPro = Boolean(user.pro_expires_at && new Date(user.pro_expires_at) > new Date());
+    const used = Number(user.free_questions_used || 0);
 
-    const subjectList = subjectsParam
-      ? subjectsParam.split(',').map(s => s.toLowerCase().trim()).filter(Boolean)
-      : [subject];
-
-    const totalWanted = subjectList.length > 1
-      ? Math.min(requestedCount * subjectList.length, 60)
-      : requestedCount;
-
-    let allowedCount = totalWanted;
-    if (!user.isPro) {
-      const remaining = Math.max(0, FREE_TRIAL_LIMIT - (user.free_questions_used || 0));
-      if (remaining <= 0) {
-        return res.status(402).json({
-          error: 'FREE_TRIAL_EXHAUSTED',
-          message: 'Your 5 free trial questions are used up. Upgrade to Pro to unlock unlimited past questions!'
-        });
-      }
-      allowedCount = Math.min(totalWanted, remaining);
-    }
-
-    let questions = [];
-    if (subjectList.length > 1) {
-      const perSubject = Math.max(1, Math.floor(allowedCount / subjectList.length));
-      let remainder = allowedCount - perSubject * subjectList.length;
-
-      for (const subj of subjectList) {
-        const take = perSubject + (remainder > 0 ? 1 : 0);
-        if (remainder > 0) remainder--;
-        if (take <= 0) continue;
-        const batch = await fetchSingleSubjectBatch(subj, topic, rawExamType, stationExamType, take, geminiApiKey);
-        questions = [...questions, ...batch];
-      }
-    } else {
-      questions = await fetchSingleSubjectBatch(subjectList[0], topic, rawExamType, stationExamType, allowedCount, geminiApiKey);
-    }
-
-    if (questions.length > 0) {
-      questions = await enrichMissingDiagramsWithGemini(questions, subjectList[0], rawExamType, geminiApiKey);
-    }
-
-    if (questions.length === 0) {
-      return res.status(502).json({
-        error: 'Could not load questions. Please verify ALOC_API_KEY and GEMINI_API_KEY in Vercel Environment Variables.'
+    if (!isPro && used >= 5) {
+      return res.status(402).json({
+        error: 'Trial quota reached',
+        message: 'You have completed your 5 free trial questions. Activate a 90% discount pass (₦2,000 or ₦5,000) to unlock unlimited practice across all 20 subjects.'
       });
     }
 
-    let updatedUsed = user.free_questions_used || 0;
-    if (!user.isPro && questions.length > 0 && typeof supabaseQuery === 'function') {
-      updatedUsed += questions.length;
-      await supabaseQuery(`users?id=eq.${user.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ free_questions_used: updatedUsed })
-      }).catch(() => {});
+    const examType = String(req.query.type || 'utme').toLowerCase();
+    const subjectsParam = String(req.query.subjects || '').trim();
+    const singleSubject = String(req.query.subject || 'mathematics').toLowerCase().trim();
+    const topic = String(req.query.topic || 'all').trim();
+    const requestedCount = Number(req.query.count || 10);
+
+    let questions = [];
+
+    if (subjectsParam) {
+      // 4-Subject JAMB Simulation Mode
+      const subjectList = subjectsParam
+        .split(',')
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean)
+        .slice(0, 4);
+
+      const perSub = isPro ? Math.min(20, Math.max(5, requestedCount)) : 2;
+      const batches = await Promise.all(
+        subjectList.map(sub => fetchFromAloc(sub, examType, perSub))
+      );
+      questions = batches.flat();
+    } else {
+      // Single-Subject Practice Room Mode
+      const count = isPro ? Math.min(40, Math.max(5, requestedCount)) : Math.max(1, 5 - used);
+      const rawPool = await fetchFromAloc(singleSubject, examType, Math.max(count * 2, 20));
+
+      if (topic && topic !== 'all') {
+        const keywords = topic
+          .toLowerCase()
+          .split(/[^a-z0-9]+/)
+          .filter(w => w.length > 3 && !['with', 'from', 'into', 'under', 'basics'].includes(w));
+
+        const matched = rawPool.filter(q => {
+          const hay = `${q.question} ${q.solution}`.toLowerCase();
+          return keywords.some(kw => hay.includes(kw));
+        });
+
+        questions = (matched.length >= Math.min(3, count) ? matched : rawPool).slice(0, count);
+      } else {
+        questions = rawPool.slice(0, count);
+      }
+    }
+
+    if (!isPro) {
+      questions = questions.slice(0, Math.max(1, 5 - used));
+    }
+
+    const newUsed = isPro ? used : Math.min(5, used + questions.length);
+    if (!isPro && newUsed !== used) {
+      await supabase
+        .from('users')
+        .update({ free_questions_used: newUsed })
+        .eq('id', user.id);
     }
 
     return res.status(200).json({
-      questions: questions.slice(0, allowedCount),
-      free_questions_used: updatedUsed,
-      isPro: user.isPro
+      questions,
+      free_questions_used: newUsed,
+      isPro
     });
   } catch (err) {
-    return res.status(500).json({ error: err.message || 'Could not load questions' });
+    return res.status(500).json({ error: err.message || 'Failed to load questions' });
   }
-};
+}
