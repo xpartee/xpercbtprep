@@ -114,6 +114,14 @@
       animation: wordmarkRise 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+
     .kbd-chip {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -215,7 +223,7 @@
           </h1>
 
           <p class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
-            Practice 13,800+ verified past questions across 20 subjects with a dedicated JAMB Simulation Room, custom speed timers, tab-switch monitoring, and an interactive question tutor.
+            Practice 13,800+ verified past questions across 20 subjects with a dedicated JAMB Simulation Room, daily study streaks, weak-topic analytics, and an interactive question tutor.
           </p>
 
           <div class="flex flex-wrap items-center gap-6 pt-2">
@@ -263,14 +271,14 @@
               <span>90% RELIEF SUBSIDY (₦2,000/MO)</span><span class="text-white/30">/</span>
               <span>INSTANT OPAY & PALMPAY ACTIVATION</span><span class="text-white/30">/</span>
               <span>JAMB SIMULATION & SPEED TIMERS</span><span class="text-white/30">/</span>
-              <span>BUILT-IN SCIENTIFIC CALCULATOR</span><span class="text-white/30">/</span>
+              <span>DAILY STUDY STREAKS & WEAK-TOPIC RADAR</span><span class="text-white/30">/</span>
               <span>5 FREE TRIAL QUESTIONS ON SIGNUP</span><span class="text-white/30">/</span>
             </div>
             <div class="flex items-center gap-8 px-4" aria-hidden="true">
               <span>90% RELIEF SUBSIDY (₦2,000/MO)</span><span class="text-white/30">/</span>
               <span>INSTANT OPAY & PALMPAY ACTIVATION</span><span class="text-white/30">/</span>
               <span>JAMB SIMULATION & SPEED TIMERS</span><span class="text-white/30">/</span>
-              <span>BUILT-IN SCIENTIFIC CALCULATOR</span><span class="text-white/30">/</span>
+              <span>DAILY STUDY STREAKS & WEAK-TOPIC RADAR</span><span class="text-white/30">/</span>
               <span>5 FREE TRIAL QUESTIONS ON SIGNUP</span><span class="text-white/30">/</span>
             </div>
           </div>
@@ -412,7 +420,7 @@
   <!-- =========================================================
        VIEW 2: AUTHENTICATED CBT WORKSPACE & OWNER CONSOLE
        ========================================================= -->
-  <div id="workspaceView" class="hidden min-h-screen flex flex-col lg:flex-row bg-[#F7F6F2]">
+  <div id="workspaceView" class="hidden min-h-screen flex flex-col lg:flex-row bg-[#F7F6F2] pb-16 lg:pb-0">
     <aside class="w-full lg:w-64 bg-[#110F0D] text-white flex flex-col justify-between shrink-0">
       <div>
         <div class="h-14 px-5 border-b border-white/10 flex items-center justify-between">
@@ -420,9 +428,21 @@
           <span id="wsPlanPill" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-white/10 text-[#D49B35]">TRIAL</span>
         </div>
 
+        <!-- Candidate Momentum Strip (Sidebar) -->
+        <div class="p-4 border-b border-white/10 bg-[#191613] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] font-bold text-[#D49B35]" id="sideStreakPill">🔥 0-DAY STREAK</span>
+            <span class="font-mono text-[11px] text-emerald-400 font-bold" id="sideXpPill">0 XP</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-stone-400">
+            <span id="sideRankLabel">Rank: Candidate</span>
+            <span id="sideEstUtme" class="font-mono text-white font-semibold">Est. UTME: —</span>
+          </div>
+        </div>
+
         <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto">
           <button onclick="switchTab('cbt')" id="tabBtn-cbt" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold bg-white text-[#110F0D] whitespace-nowrap">
-            <span>Practice & JAMB Room</span>
+            <span>Dashboard & CBT Room</span>
           </button>
           <button onclick="switchTab('tutor')" id="tabBtn-tutor" class="ws-nav-btn flex items-center gap-2.5 px-3.5 py-3 text-xs font-semibold text-stone-300 hover:bg-white/10 whitespace-nowrap">
             <span>Question Tutor Chat</span>
@@ -449,36 +469,43 @@
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0">
-      <header class="h-14 bg-white border-b border-stone-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+      <header class="h-14 bg-white border-b border-stone-200 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
         <div class="flex items-center gap-2 text-xs text-stone-500 min-w-0">
-          <span class="font-mono shrink-0">PORTAL</span>
+          <button onclick="returnToCommandCenter()" class="font-mono shrink-0 hover:text-[#110F0D] underline decoration-stone-300">HOME</button>
           <span class="shrink-0">/</span>
-          <span id="wsBreadcrumb" class="font-bold text-[#110F0D] truncate">Practice & JAMB Room</span>
+          <span id="wsBreadcrumb" class="font-bold text-[#110F0D] truncate">Dashboard & CBT Room</span>
         </div>
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <span id="headerMobileStreak" class="lg:hidden font-mono text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-950 px-2 py-1">🔥 0d</span>
           <button onclick="toggleCalculator()" class="text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-900 px-3 py-1.5 border border-stone-300">
             ∑ Sci Calc
           </button>
           <button onclick="switchTab('upgrade')" id="topUpgradeCta" class="text-xs font-bold bg-[#D49B35] hover:bg-[#c28b29] text-[#110F0D] px-3 py-1.5">
-            Unlock Pro (90% Off)
+            Unlock Pro
           </button>
           <button onclick="logout()" class="lg:hidden text-xs font-semibold text-stone-500 px-2 py-1">Exit</button>
         </div>
       </header>
 
-      <!-- TAB 1: PRACTICE ROOM & JAMB SIMULATION ROOM -->
+      <!-- TAB 1: DASHBOARD, PRACTICE ROOM & JAMB SIMULATION ROOM -->
       <div id="panel-cbt" class="p-4 sm:p-6 space-y-5 max-w-6xl w-full mx-auto">
 
         <!-- Room Switcher -->
         <div class="grid sm:grid-cols-2 gap-3">
           <button type="button" id="roomBtn-practice" onclick="setExamRoomMode('practice')" class="p-4 text-left border-2 border-[#110F0D] bg-white transition">
-            <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0E3B2C]">RELAXED DRILL</div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0E3B2C]">RELAXED DRILL</span>
+              <span class="font-mono text-[10px] text-stone-400">+15 XP / Q</span>
+            </div>
             <div class="font-display text-base font-bold text-[#110F0D] mt-0.5">Practice Room</div>
-            <div class="text-xs text-stone-500 mt-0.5">Drill any subject or topic at your own pace with tutor help anytime.</div>
+            <div class="text-xs text-stone-500 mt-0.5">Drill any subject or topic with Instant Check feedback and tutor help.</div>
           </button>
 
           <button type="button" id="roomBtn-jamb" onclick="setExamRoomMode('jamb')" class="p-4 text-left border border-stone-200 bg-[#FAF9F6] hover:border-stone-400 transition">
-            <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#9A6B19]">EXAM HALL SIMULATION</div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#9A6B19]">EXAM HALL SIMULATION</span>
+              <span class="font-mono text-[10px] text-stone-400">400-PT SCALE</span>
+            </div>
             <div class="font-display text-base font-bold text-[#110F0D] mt-0.5">JAMB Simulation Room</div>
             <div class="text-xs text-stone-500 mt-0.5">4-subject UTME combination, custom speed timer & tab-switch guard.</div>
           </button>
@@ -529,8 +556,15 @@
               Load Practice Paper
             </button>
           </div>
-          <div class="hidden sm:flex items-center gap-2 text-[11px] text-stone-500">
-            <span>Keys:</span> <span class="kbd-chip">A</span> <span class="kbd-chip">B</span> <span class="kbd-chip">C</span> <span class="kbd-chip">D</span> <span class="kbd-chip">N</span> <span class="kbd-chip">P</span>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-emerald-50/80 border border-emerald-200 px-3 py-1.5">
+              <input type="checkbox" id="instantFeedbackToggle" checked onchange="toggleInstantFeedback(this.checked)" class="accent-[#0E3B2C] w-3.5 h-3.5" />
+              <span class="font-mono text-[11px] font-bold text-[#0E3B2C]">Instant Answer Check</span>
+            </label>
+            <div class="hidden xl:flex items-center gap-1.5 text-[11px] text-stone-500">
+              <span>Keys:</span> <span class="kbd-chip">A</span> <span class="kbd-chip">B</span> <span class="kbd-chip">C</span> <span class="kbd-chip">D</span> <span class="kbd-chip">N</span> <span class="kbd-chip">P</span>
+            </div>
           </div>
         </div>
 
@@ -620,15 +654,8 @@
           </div>
         </div>
 
-        <!-- EXAM CONTAINER -->
-        <div id="cbtContainer" class="bg-white border border-stone-200 overflow-hidden">
-          <div class="p-12 sm:p-16 text-center max-w-md mx-auto space-y-4">
-            <div class="font-mono text-xs font-bold text-[#0E3B2C] bg-emerald-50 border border-emerald-200 inline-block px-3 py-1">EXAMINATION ROOM READY</div>
-            <h3 class="font-display text-xl font-bold text-[#110F0D]">Choose Practice or JAMB Simulation</h3>
-            <p class="text-xs text-stone-500 leading-relaxed">Practice individual topics freely or switch to JAMB Simulation Room for a timed 4-subject exam with tab-switch protection.</p>
-            <button onclick="loadQuestions('practice')" class="bg-[#110F0D] text-white font-bold uppercase tracking-wider px-6 py-3 text-xs">Start Practice Paper</button>
-          </div>
-        </div>
+        <!-- EXAM CONTAINER / CANDIDATE COMMAND CENTER -->
+        <div id="cbtContainer" class="bg-white border border-stone-200 overflow-hidden"></div>
       </div>
 
       <!-- TAB 2: INTERACTIVE QUESTION TUTOR CHAT -->
@@ -760,8 +787,16 @@
     </div>
   </div>
 
+  <!-- Mobile Sticky Exam Thumb-Zone Bar -->
+  <div id="mobileStickyExamBar" class="hidden lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#110F0D] text-white border-t border-white/15 px-3 py-2.5 flex items-center justify-between gap-2 shadow-2xl">
+    <button type="button" onclick="prevQuestion()" id="mobPrevBtn" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-xs font-bold disabled:opacity-35">← Prev</button>
+    <button type="button" onclick="toggleFlag()" id="mobFlagBtn" class="px-3 py-2 bg-white/10 text-xs font-bold text-amber-300">Flag</button>
+    <button type="button" onclick="nextQuestion()" id="mobNextBtn" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-xs font-bold disabled:opacity-35">Next →</button>
+    <button type="button" onclick="submitExam(false)" id="mobSubmitBtn" class="px-4 py-2 bg-[#D49B35] text-[#110F0D] text-xs font-extrabold uppercase tracking-wider">Submit</button>
+  </div>
+
   <!-- Scientific Calculator Modal -->
-  <div id="calcModal" class="hidden fixed bottom-5 right-5 z-50 w-80 sm:w-96 bg-[#110F0D] text-white shadow-2xl border border-stone-700 overflow-hidden">
+  <div id="calcModal" class="hidden fixed bottom-16 lg:bottom-5 right-4 lg:right-5 z-50 w-80 sm:w-96 bg-[#110F0D] text-white shadow-2xl border border-stone-700 overflow-hidden">
     <div class="px-3.5 py-2 bg-black flex items-center justify-between text-xs border-b border-stone-800">
       <span class="font-mono font-bold text-[#D49B35]">SCIENTIFIC CALC (DEG)</span>
       <button onclick="toggleCalculator()" class="text-stone-400 hover:text-white font-bold">✕</button>
@@ -927,26 +962,26 @@
     };
 
     const ALL_SUBJECTS = [
-      { code: 'MTH', name: 'Mathematics', stream: 'science', tag: 'CALCULATION & GEOMETRY', bg: '#162B54', accent: '#60A5FA', scene: 'calc' },
-      { code: 'ENG', name: 'Use of English', stream: 'science', tag: 'COMPREHENSION & LEXIS', bg: '#4A1525', accent: '#FDA4AF', scene: 'book' },
-      { code: 'PHY', name: 'Physics', stream: 'science', tag: 'MECHANICS & WAVES', bg: '#261C59', accent: '#A78BFA', scene: 'atom' },
-      { code: 'CHM', name: 'Chemistry', stream: 'science', tag: 'REACTIONS & LAB', bg: '#0E3F37', accent: '#34D399', scene: 'flask' },
-      { code: 'BIO', name: 'Biology', stream: 'science', tag: 'CELLS & ECOLOGY', bg: '#153E24', accent: '#86EFAC', scene: 'leaf' },
-      { code: 'FMT', name: 'Further Mathematics', stream: 'science', tag: 'CALCULUS & VECTORS', bg: '#1E293B', accent: '#FBBF24', scene: 'graph' },
-      { code: 'AGR', name: 'Agricultural Science', stream: 'science', tag: 'CROPS & SOIL', bg: '#2F3A16', accent: '#BEF264', scene: 'leaf' },
-      { code: 'ACC', name: 'Financial Accounting', stream: 'commercial', tag: 'LEDGERS & ACCOUNTS', bg: '#452C0A', accent: '#FBBF24', scene: 'ledger' },
-      { code: 'COM', name: 'Commerce', stream: 'commercial', tag: 'TRADE & DISTRIBUTION', bg: '#4A210D', accent: '#FDBA74', scene: 'ledger' },
-      { code: 'ECO', name: 'Economics', stream: 'commercial', tag: 'MARKETS & POLICY', bg: '#3B2B0E', accent: '#FCD34D', scene: 'graph' },
-      { code: 'MKT', name: 'Marketing', stream: 'commercial', tag: 'BRANDING & SALES', bg: '#4C1D14', accent: '#FB923C', scene: 'megaphone' },
-      { code: 'GOV', name: 'Government', stream: 'arts', tag: 'CIVIC & POLITY', bg: '#172554', accent: '#93C5FD', scene: 'pillar' },
-      { code: 'LIT', name: 'Literature-in-English', stream: 'arts', tag: 'PROSE, DRAMA & VERSE', bg: '#3B144A', accent: '#E879F9', scene: 'book' },
-      { code: 'CRS', name: 'Christian Religious Studies', stream: 'arts', tag: 'SCRIPTURE & ETHICS', bg: '#2E1E47', accent: '#C4B5FD', scene: 'book' },
-      { code: 'IRS', name: 'Islamic Religious Studies', stream: 'arts', tag: 'QURAN, HADITH & FIQH', bg: '#11382E', accent: '#5EEAD4', scene: 'pillar' },
-      { code: 'CIV', name: 'Civic Education', stream: 'arts', tag: 'RIGHTS & DUTIES', bg: '#133245', accent: '#7DD3FC', scene: 'pillar' },
-      { code: 'GEO', name: 'Geography', stream: 'arts', tag: 'EARTH & MAPS', bg: '#0F3647', accent: '#38BDF8', scene: 'globe' },
-      { code: 'DPR', name: 'Data Processing', stream: 'trade', tag: 'COMPUTING & SYSTEMS', bg: '#112A38', accent: '#22D3EE', scene: 'data' },
-      { code: 'ANH', name: 'Animal Husbandry', stream: 'trade', tag: 'LIVESTOCK & POULTRY', bg: '#3B2314', accent: '#F59E0B', scene: 'livestock' },
-      { code: 'FSH', name: 'Fisheries', stream: 'trade', tag: 'AQUACULTURE & PONDS', bg: '#0D2C4A', accent: '#38BDF8', scene: 'fish' }
+      { key: 'mathematics', code: 'MTH', name: 'Mathematics', stream: 'science', tag: 'CALCULATION & GEOMETRY', bg: '#162B54', accent: '#60A5FA', scene: 'calc' },
+      { key: 'english', code: 'ENG', name: 'Use of English', stream: 'science', tag: 'COMPREHENSION & LEXIS', bg: '#4A1525', accent: '#FDA4AF', scene: 'book' },
+      { key: 'physics', code: 'PHY', name: 'Physics', stream: 'science', tag: 'MECHANICS & WAVES', bg: '#261C59', accent: '#A78BFA', scene: 'atom' },
+      { key: 'chemistry', code: 'CHM', name: 'Chemistry', stream: 'science', tag: 'REACTIONS & LAB', bg: '#0E3F37', accent: '#34D399', scene: 'flask' },
+      { key: 'biology', code: 'BIO', name: 'Biology', stream: 'science', tag: 'CELLS & ECOLOGY', bg: '#153E24', accent: '#86EFAC', scene: 'leaf' },
+      { key: 'further_mathematics', code: 'FMT', name: 'Further Mathematics', stream: 'science', tag: 'CALCULUS & VECTORS', bg: '#1E293B', accent: '#FBBF24', scene: 'graph' },
+      { key: 'agric', code: 'AGR', name: 'Agricultural Science', stream: 'science', tag: 'CROPS & SOIL', bg: '#2F3A16', accent: '#BEF264', scene: 'leaf' },
+      { key: 'accounting', code: 'ACC', name: 'Financial Accounting', stream: 'commercial', tag: 'LEDGERS & ACCOUNTS', bg: '#452C0A', accent: '#FBBF24', scene: 'ledger' },
+      { key: 'commerce', code: 'COM', name: 'Commerce', stream: 'commercial', tag: 'TRADE & DISTRIBUTION', bg: '#4A210D', accent: '#FDBA74', scene: 'ledger' },
+      { key: 'economics', code: 'ECO', name: 'Economics', stream: 'commercial', tag: 'MARKETS & POLICY', bg: '#3B2B0E', accent: '#FCD34D', scene: 'graph' },
+      { key: 'marketing', code: 'MKT', name: 'Marketing', stream: 'commercial', tag: 'BRANDING & SALES', bg: '#4C1D14', accent: '#FB923C', scene: 'megaphone' },
+      { key: 'government', code: 'GOV', name: 'Government', stream: 'arts', tag: 'CIVIC & POLITY', bg: '#172554', accent: '#93C5FD', scene: 'pillar' },
+      { key: 'literature', code: 'LIT', name: 'Literature-in-English', stream: 'arts', tag: 'PROSE, DRAMA & VERSE', bg: '#3B144A', accent: '#E879F9', scene: 'book' },
+      { key: 'crs', code: 'CRS', name: 'Christian Religious Studies', stream: 'arts', tag: 'SCRIPTURE & ETHICS', bg: '#2E1E47', accent: '#C4B5FD', scene: 'book' },
+      { key: 'irs', code: 'IRS', name: 'Islamic Religious Studies', stream: 'arts', tag: 'QURAN, HADITH & FIQH', bg: '#11382E', accent: '#5EEAD4', scene: 'pillar' },
+      { key: 'civic', code: 'CIV', name: 'Civic Education', stream: 'arts', tag: 'RIGHTS & DUTIES', bg: '#133245', accent: '#7DD3FC', scene: 'pillar' },
+      { key: 'geography', code: 'GEO', name: 'Geography', stream: 'arts', tag: 'EARTH & MAPS', bg: '#0F3647', accent: '#38BDF8', scene: 'globe' },
+      { key: 'data_processing', code: 'DPR', name: 'Data Processing', stream: 'trade', tag: 'COMPUTING & SYSTEMS', bg: '#112A38', accent: '#22D3EE', scene: 'data' },
+      { key: 'animal_husbandry', code: 'ANH', name: 'Animal Husbandry', stream: 'trade', tag: 'LIVESTOCK & POULTRY', bg: '#3B2314', accent: '#F59E0B', scene: 'livestock' },
+      { key: 'fisheries', code: 'FSH', name: 'Fisheries', stream: 'trade', tag: 'AQUACULTURE & PONDS', bg: '#0D2C4A', accent: '#38BDF8', scene: 'fish' }
     ];
 
     const SUBJECT_TOPICS = {
@@ -1123,6 +1158,313 @@
 
     const USER_CACHE_KEY = 'xper_user_cache';
 
+    // =========================================================
+    // STUDENT RETENTION ENGINE (STREAKS, XP, WEAK-TOPIC RADAR)
+    // =========================================================
+    function getProgressStorageKey() {
+      const uid = currentUser?.id || currentUser?.email || 'guest';
+      return `xper_student_progress_${uid}`;
+    }
+
+    function loadStudentProgress() {
+      try {
+        const raw = localStorage.getItem(getProgressStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            xp: Number(parsed.xp || 0),
+            streak: Number(parsed.streak || 0),
+            lastActiveDay: parsed.lastActiveDay || '',
+            totalAnswered: Number(parsed.totalAnswered || 0),
+            totalCorrect: Number(parsed.totalCorrect || 0),
+            subjectStats: parsed.subjectStats || {},
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+      } catch {}
+      return {
+        xp: 0,
+        streak: 0,
+        lastActiveDay: '',
+        totalAnswered: 0,
+        totalCorrect: 0,
+        subjectStats: {},
+        history: []
+      };
+    }
+
+    function saveStudentProgress(prog) {
+      try {
+        localStorage.setItem(getProgressStorageKey(), JSON.stringify(prog));
+      } catch {}
+      syncMomentumBadges();
+    }
+
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getYesterdayDateKey() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function recordExamPerformance(questions, answersMap, roomMode) {
+      const prog = loadStudentProgress();
+      const today = getTodayDateKey();
+      const yesterday = getYesterdayDateKey();
+
+      if (prog.lastActiveDay !== today) {
+        if (prog.lastActiveDay === yesterday) {
+          prog.streak = (prog.streak || 0) + 1;
+        } else {
+          prog.streak = 1;
+        }
+        prog.lastActiveDay = today;
+      }
+
+      let sessionCorrect = 0;
+      const subjTally = {};
+
+      questions.forEach((q, idx) => {
+        const subj = String(q.subject || 'general').toLowerCase();
+        if (!prog.subjectStats[subj]) prog.subjectStats[subj] = { answered: 0, correct: 0 };
+        if (!subjTally[subj]) subjTally[subj] = { answered: 0, correct: 0 };
+
+        prog.totalAnswered += 1;
+        prog.subjectStats[subj].answered += 1;
+        subjTally[subj].answered += 1;
+
+        if (answersMap[idx] === q.answer) {
+          sessionCorrect += 1;
+          prog.totalCorrect += 1;
+          prog.subjectStats[subj].correct += 1;
+          subjTally[subj].correct += 1;
+        }
+      });
+
+      const earnedXp = (sessionCorrect * 15) + 50;
+      prog.xp += earnedXp;
+
+      const pct = questions.length ? Math.round((sessionCorrect / questions.length) * 100) : 0;
+      const utmeScore = Math.round((pct / 100) * 400);
+      const label = roomMode === 'jamb'
+        ? 'JAMB 4-Subject Sim'
+        : formatSubjectTitle(questions[0]?.subject || 'Practice Paper');
+
+      prog.history.unshift({
+        date: new Date().toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }),
+        mode: roomMode,
+        label,
+        score: sessionCorrect,
+        total: questions.length,
+        pct,
+        utmeScore,
+        xp: earnedXp
+      });
+      prog.history = prog.history.slice(0, 8);
+
+      saveStudentProgress(prog);
+      return { earnedXp, prog, subjTally, pct, utmeScore, sessionCorrect };
+    }
+
+    function getCandidateRank(xp) {
+      if (xp >= 2500) return '300+ Club Legend';
+      if (xp >= 1200) return 'Distinction Scholar';
+      if (xp >= 500) return 'Focused Contender';
+      if (xp >= 100) return 'Rising Candidate';
+      return 'Fresh Candidate';
+    }
+
+    function formatSubjectTitle(key) {
+      const clean = String(key || '').toLowerCase().trim();
+      const found = ALL_SUBJECTS.find(s => s.key === clean);
+      return found ? found.name : clean.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function syncMomentumBadges() {
+      const prog = loadStudentProgress();
+      const today = getTodayDateKey();
+      const yesterday = getYesterdayDateKey();
+      const activeStreak = (prog.lastActiveDay === today || prog.lastActiveDay === yesterday) ? prog.streak : 0;
+
+      const streakEl = document.getElementById('sideStreakPill');
+      const mobStreakEl = document.getElementById('headerMobileStreak');
+      const xpEl = document.getElementById('sideXpPill');
+      const rankEl = document.getElementById('sideRankLabel');
+      const utmeEl = document.getElementById('sideEstUtme');
+
+      if (streakEl) streakEl.textContent = `🔥 ${activeStreak}-DAY STREAK`;
+      if (mobStreakEl) mobStreakEl.textContent = `🔥 ${activeStreak}d`;
+      if (xpEl) xpEl.textContent = `${prog.xp.toLocaleString()} XP`;
+      if (rankEl) rankEl.textContent = getCandidateRank(prog.xp);
+
+      if (utmeEl) {
+        if (prog.totalAnswered > 0) {
+          const est = Math.round((prog.totalCorrect / prog.totalAnswered) * 400);
+          utmeEl.textContent = `Est. UTME: ${est}/400`;
+        } else {
+          utmeEl.textContent = 'Est. UTME: —';
+        }
+      }
+    }
+
+    function getDaysUntilExam() {
+      // Target 2027 UTME window (mid-April 2027)
+      const target = new Date('2027-04-17T08:00:00');
+      const diff = Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
+      return Math.max(1, diff);
+    }
+
+    function renderCommandCenter() {
+      const container = document.getElementById('cbtContainer');
+      if (!container) return;
+      syncMobileStickyBar(false);
+
+      const prog = loadStudentProgress();
+      const firstName = (currentUser?.full_name || 'Candidate').split(' ')[0];
+      const avgPct = prog.totalAnswered > 0 ? Math.round((prog.totalCorrect / prog.totalAnswered) * 100) : 0;
+      const estUtme = prog.totalAnswered > 0 ? Math.round((avgPct / 100) * 400) : 0;
+      const daysLeft = getDaysUntilExam();
+
+      // Determine weakest & strongest subjects
+      const entries = Object.entries(prog.subjectStats)
+        .filter(([, s]) => s.answered > 0)
+        .map(([key, s]) => ({
+          key,
+          name: formatSubjectTitle(key),
+          pct: Math.round((s.correct / s.answered) * 100),
+          answered: s.answered
+        }))
+        .sort((a, b) => a.pct - b.pct);
+
+      const weakest = entries[0] || null;
+
+      const masteryHtml = entries.length
+        ? entries.slice(0, 6).map(item => {
+            const barColor = item.pct >= 70 ? 'bg-emerald-700' : item.pct >= 50 ? 'bg-[#D49B35]' : 'bg-red-600';
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-stone-800">${escapeHtmlText(item.name)}</span>
+                  <span class="font-mono font-bold text-stone-700">${item.pct}% <span class="text-stone-400 font-normal">(${item.answered}q)</span></span>
+                </div>
+                <div class="w-full bg-stone-200 h-1.5 overflow-hidden">
+                  <div class="${barColor} h-full" style="width: ${item.pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="text-xs text-stone-500 py-4">Complete your first practice paper to unlock your Subject Mastery & Weak-Topic Radar.</div>`;
+
+      const historyHtml = prog.history.length
+        ? prog.history.slice(0, 4).map(h => `
+            <div class="flex items-center justify-between py-2.5 border-b border-stone-100 last:border-none text-xs">
+              <div>
+                <div class="font-bold text-stone-900">${escapeHtmlText(h.label)}</div>
+                <div class="font-mono text-[10px] text-stone-500">${escapeHtmlText(h.date)} • +${h.xp} XP</div>
+              </div>
+              <div class="text-right">
+                <div class="font-mono font-bold ${h.pct >= 60 ? 'text-emerald-800' : 'text-amber-800'}">${h.score}/${h.total} (${h.pct}%)</div>
+                ${h.mode === 'jamb' ? `<div class="font-mono text-[10px] text-stone-500">UTME ~${h.utmeScore}/400</div>` : ''}
+              </div>
+            </div>
+          `).join('')
+        : `<div class="text-xs text-stone-500 py-4">No completed sessions yet. Start a quick 10-question drill to log your first score!</div>`;
+
+      container.innerHTML = `
+        <div class="p-5 sm:p-8 space-y-6 animate-pop">
+          <!-- Welcome Banner -->
+          <div class="bg-[#110F0D] text-white p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="space-y-1.5">
+              <div class="font-mono text-[11px] uppercase tracking-widest text-[#D49B35]">
+                CANDIDATE COMMAND CENTER • ${daysLeft} DAYS TO 2027 UTME WINDOW
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold">
+                Welcome back, ${escapeHtmlText(firstName)}.
+              </h2>
+              <p class="text-xs text-stone-300 max-w-xl leading-relaxed">
+                ${weakest
+                  ? `Your lowest accuracy right now is <strong>${escapeHtmlText(weakest.name)} (${weakest.pct}%)</strong>. Fixing your weak subjects is the fastest path to 300+.`
+                  : 'Every completed session builds your study streak, earns XP, and calibrates your projected UTME score.'}
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              ${weakest
+                ? `<button onclick="quickStartSubject('${weakest.key}')" class="bg-[#D49B35] hover:bg-[#c28b29] text-[#110F0D] font-bold uppercase tracking-wider px-5 py-3 text-xs">Drill ${escapeHtmlText(weakest.name)} →</button>`
+                : `<button onclick="loadQuestions('practice')" class="bg-[#D49B35] hover:bg-[#c28b29] text-[#110F0D] font-bold uppercase tracking-wider px-5 py-3 text-xs">Start Daily Drill →</button>`}
+              <button onclick="setExamRoomMode('jamb'); loadQuestions('jamb')" class="border border-white/25 hover:border-white text-white font-bold uppercase tracking-wider px-4 py-3 text-xs">
+                JAMB Mock
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="bg-[#FAF9F6] border border-stone-200 p-4">
+              <div class="font-mono text-[10px] font-bold uppercase text-stone-500">DAILY STREAK</div>
+              <div class="font-display text-2xl font-extrabold text-[#110F0D] mt-1">🔥 ${prog.streak} Days</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">Practice daily to keep it alive</div>
+            </div>
+            <div class="bg-[#FAF9F6] border border-stone-200 p-4">
+              <div class="font-mono text-[10px] font-bold uppercase text-stone-500">PROJECTED UTME</div>
+              <div class="font-display text-2xl font-extrabold text-[#0E3B2C] mt-1">${prog.totalAnswered ? `${estUtme} / 400` : '—'}</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">${prog.totalAnswered ? `${avgPct}% overall accuracy` : 'Take 1 test to calibrate'}</div>
+            </div>
+            <div class="bg-[#FAF9F6] border border-stone-200 p-4">
+              <div class="font-mono text-[10px] font-bold uppercase text-stone-500">QUESTIONS SOLVED</div>
+              <div class="font-display text-2xl font-extrabold text-[#110F0D] mt-1">${prog.totalAnswered}</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">${prog.totalCorrect} answered correctly</div>
+            </div>
+            <div class="bg-[#FAF9F6] border border-stone-200 p-4">
+              <div class="font-mono text-[10px] font-bold uppercase text-stone-500">SCHOLAR XP</div>
+              <div class="font-display text-2xl font-extrabold text-[#9A6B19] mt-1">${prog.xp.toLocaleString()} XP</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">${getCandidateRank(prog.xp)}</div>
+            </div>
+          </div>
+
+          <!-- Subject Mastery & Recent History -->
+          <div class="grid lg:grid-cols-2 gap-5">
+            <div class="border border-stone-200 p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+                <span class="font-display font-bold text-sm text-[#110F0D]">Subject Mastery Radar</span>
+                <span class="font-mono text-[10px] uppercase text-stone-400">WEAKEST FIRST</span>
+              </div>
+              <div class="space-y-3">${masteryHtml}</div>
+            </div>
+
+            <div class="border border-stone-200 p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+                <span class="font-display font-bold text-sm text-[#110F0D]">Recent Practice Sessions</span>
+                <span class="font-mono text-[10px] uppercase text-stone-400">HISTORY</span>
+              </div>
+              <div>${historyHtml}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function quickStartSubject(subjectKey) {
+      setExamRoomMode('practice');
+      const sel = document.getElementById('subjectSelect');
+      if (sel) {
+        sel.value = subjectKey;
+        populateTopicsForSubject(subjectKey);
+      }
+      loadQuestions('practice');
+    }
+
+    function returnToCommandCenter() {
+      clearInterval(timerInterval);
+      currentQuestions = [];
+      isSubmitted = false;
+      switchTab('cbt');
+      renderCommandCenter();
+    }
+
     function populateTopicsForSubject(subjectKey = 'mathematics') {
       const selectEl = document.getElementById('topicSelect');
       if (!selectEl) return;
@@ -1209,19 +1551,16 @@
         s = s.replace(/(?<![<>!])>=/g, '\\ge ');
         s = s.replace(/!=/g, '\\neq ');
 
-        // Mixed numbers like 1(1/2) or 2(3/4) -> 1\frac{1}{2}
         s = s.replace(
           /\b(\d+)\s*\(\s*([0-9]+(?:\.[0-9]+)?|[a-zA-Z]+)\s*\/\s*([0-9]+(?:\.[0-9]+)?|[a-zA-Z]+)\s*\)/g,
           (_, whole, num, den) => `${whole}\\frac{${num}}{${den}}`
         );
 
-        // Derivatives like dy/dx or d^2y/dx^2
         s = s.replace(
           /\b(d(?:\^\{?[\w+-]+\}?|\^[\w+-]+)?\s*[a-zA-Z])\s*\/\s*(d\s*[a-zA-Z](?:\^\{?[\w+-]+\}?|\^[\w+-]+)?)\b/g,
           (_, top, bot) => `\\frac{${top.trim()}}{${bot.trim()}}`
         );
 
-        // Parenthesized fractions: (A)/(B), (A)/B, A/(B)
         s = s.replace(
           /\(([^()\n]+)\)\s*\/\s*\(([^()\n]+)\)/g,
           (_, num, den) => `\\frac{${num.trim()}}{${den.trim()}}`
@@ -1235,7 +1574,6 @@
           (_, num, den) => `\\frac{${num.trim()}}{${den.trim()}}`
         );
 
-        // Simple math fractions: a/b, 3/4, x/2, 2n/3
         s = s.replace(
           /(?<![A-Za-z0-9_\\])([0-9]+(?:\.[0-9]+)?|[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+|_\{[^}]+\}|_[\w+-]+)?|[0-9]+[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?|[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+|_\{[^}]+\}|_[\w+-]+)?|[0-9]+[a-zA-Z](?:\^\{[^}]+\}|\^[\w+-]+)?)(?![A-Za-z0-9_])/g,
           (full, num, den) => {
@@ -1246,14 +1584,10 @@
           }
         );
 
-        // Square roots
         s = s.replace(/\\sqrt\s*\{([^{}]+)\}/g, (_, inner) => `\\sqrt{${inner.trim()}}`);
         s = s.replace(/\\sqrt\s+([A-Za-z0-9]+(?:\^\{[^}]+\}|\^[\w+-]+)?)/g, (_, term) => `\\sqrt{${term.trim()}}`);
-
-        // Multiplication dots between math tokens
         s = s.replace(/([A-Za-z0-9)}\]])\s*\*\s*([A-Za-z0-9(\[\\])/g, '$1 \\cdot $2');
 
-        // Wrap math expressions in $ ... $
         s = s.replace(
           /(?:\\frac\{[^{}]*\}\{[^{}]*\}|\\sqrt\{[^{}]*\}|\\(?:sin|cos|tan|cot|sec|csc|log|ln|lim|sum|prod|int)\b|[A-Za-z0-9()[\]]+(?:\^\{[^}]*\}|\^[^\s,.;:!?()]+|_\{[^}]*\}|_[^\s,.;:!?()]+)+|(?:[A-Za-z0-9]+(?:\^\{[^}]*\}|\^[^\s,.;:!?()]+)?)\s*(?:\\le|\\ge|\\neq|=)\s*(?:[A-Za-z0-9()+-]+(?:\^\{[^}]*\}|\^[^\s,.;:!?()]+)?))/g,
           (match) => {
@@ -1377,11 +1711,14 @@
     let authMode = 'register';
     let currentUser = null;
     let currentRoom = 'practice';
+    let instantFeedbackEnabled = true;
     let currentQuestions = [];
     let currentIndex = 0;
     let selectedAnswers = {};
     let flaggedQuestions = {};
+    let matrixFilter = 'all';
     let isSubmitted = false;
+    let lastSessionSummary = null;
     let timerInterval = null;
     let secondsRemaining = 600;
     let tabSwitchCount = 0;
@@ -1390,6 +1727,13 @@
     let adminUsersCache = [];
     let tutorMessages = [];
     let tutorBusy = false;
+
+    function toggleInstantFeedback(checked) {
+      instantFeedbackEnabled = Boolean(checked);
+      if (currentQuestions.length > 0 && currentRoom === 'practice') {
+        renderWorkstation();
+      }
+    }
 
     function setExamRoomMode(mode) {
       currentRoom = mode;
@@ -1432,6 +1776,7 @@
     function showLoggedOutLanding() {
       document.getElementById('workspaceView').classList.add('hidden');
       document.getElementById('landingView').classList.remove('hidden');
+      syncMobileStickyBar(false);
       setBootOverlay(false);
     }
 
@@ -1519,6 +1864,11 @@
       if (user.isAdmin) {
         document.getElementById('tabBtn-admin').classList.remove('hidden');
       }
+
+      syncMomentumBadges();
+      if (!currentQuestions.length) {
+        renderCommandCenter();
+      }
     }
 
     async function enterWorkspace(token, user) {
@@ -1556,7 +1906,7 @@
         }
       });
       const titles = {
-        cbt: 'Practice & JAMB Room',
+        cbt: 'Dashboard & CBT Room',
         tutor: 'Question Tutor Chat',
         upgrade: '90% Subsidy Upgrade',
         admin: 'Owner Admin Console'
@@ -1564,6 +1914,9 @@
       document.getElementById('wsBreadcrumb').textContent = titles[tab];
       const activeSubj = currentQuestions[currentIndex]?.subject || document.getElementById('subjectSelect').value;
       document.getElementById('tutorSubjectLabel').textContent = activeSubj;
+
+      syncMobileStickyBar(tab === 'cbt' && currentQuestions.length > 0 && !isSubmitted);
+
       if (tab === 'admin') loadAdminData();
       if (tab === 'tutor') renderTutorChat();
       if (tab === 'cbt' && currentQuestions.length) typesetMath(document.getElementById('cbtContainer'));
@@ -1682,6 +2035,7 @@
 
     async function loadQuestions(roomMode = currentRoom) {
       currentRoom = roomMode;
+      syncMobileStickyBar(false);
       const container = document.getElementById('cbtContainer');
       container.innerHTML = `<div class="p-14 text-center font-mono text-xs text-stone-500">PREPARING ${roomMode === 'jamb' ? 'JAMB 4-SUBJECT SIMULATION' : 'PRACTICE PAPER'}...</div>`;
 
@@ -1733,7 +2087,9 @@
         currentIndex = 0;
         selectedAnswers = {};
         flaggedQuestions = {};
+        matrixFilter = 'all';
         isSubmitted = false;
+        lastSessionSummary = null;
         tabSwitchCount = 0;
 
         if (currentUser) {
@@ -1745,6 +2101,34 @@
       } catch (err) {
         container.innerHTML = `<div class="p-8 text-center text-xs text-red-600 font-medium">${escapeHtmlText(err.message)}</div>`;
       }
+    }
+
+    function retryMissedQuestions() {
+      const missed = currentQuestions.filter((item, idx) => selectedAnswers[idx] !== item.answer);
+      if (!missed.length) return;
+
+      currentQuestions = missed;
+      currentIndex = 0;
+      selectedAnswers = {};
+      flaggedQuestions = {};
+      matrixFilter = 'all';
+      isSubmitted = false;
+      lastSessionSummary = null;
+      tabSwitchCount = 0;
+      startTimer(missed.length * 60);
+      renderWorkstation();
+    }
+
+    function shareScoreOnWhatsApp() {
+      if (!lastSessionSummary) return;
+      const { sessionCorrect, pct, utmeScore } = lastSessionSummary;
+      const total = currentQuestions.length;
+      const modeText = currentRoom === 'jamb'
+        ? `JAMB 4-Subject Simulation (Est. UTME: ${utmeScore}/400)`
+        : `${formatSubjectTitle(currentQuestions[0]?.subject || 'Practice')} CBT Drill`;
+
+      const text = `🔥 I just scored ${sessionCorrect}/${total} (${pct}%) on XperCBTprep — ${modeText}!\n\nPractice 13,800+ WAEC, JAMB & NECO past questions free at https://xpercbtprep.vercel.app`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     }
 
     function startTimer(secs) {
@@ -1763,16 +2147,44 @@
       }, 1000);
     }
 
+    function syncMobileStickyBar(visible) {
+      const bar = document.getElementById('mobileStickyExamBar');
+      if (!bar) return;
+      bar.classList.toggle('hidden', !visible);
+      if (!visible) return;
+
+      const prevBtn = document.getElementById('mobPrevBtn');
+      const nextBtn = document.getElementById('mobNextBtn');
+      const flagBtn = document.getElementById('mobFlagBtn');
+      if (prevBtn) prevBtn.disabled = currentIndex === 0;
+      if (nextBtn) nextBtn.disabled = currentIndex === currentQuestions.length - 1;
+      if (flagBtn) flagBtn.textContent = flaggedQuestions[currentIndex] ? '★ Flagged' : 'Flag';
+    }
+
+    function setMatrixFilter(filter) {
+      matrixFilter = filter;
+      renderWorkstation();
+    }
+
     function renderWorkstation() {
       const container = document.getElementById('cbtContainer');
       if (!currentQuestions.length) {
-        container.innerHTML = `<div class="p-10 text-center text-xs text-stone-500">No questions returned. Check API keys in Vercel Environment Variables.</div>`;
+        renderCommandCenter();
         return;
       }
+
+      syncMobileStickyBar(!isSubmitted);
+
       const q = currentQuestions[currentIndex];
       const chosen = selectedAnswers[currentIndex];
+      const revealInstant = !isSubmitted && currentRoom === 'practice' && instantFeedbackEnabled && chosen !== undefined;
+      const showAnswerState = isSubmitted || revealInstant;
+
       const m = String(Math.floor(Math.max(0, secondsRemaining) / 60)).padStart(2, '0');
       const s = String(Math.max(0, secondsRemaining) % 60).padStart(2, '0');
+
+      const answeredCount = Object.keys(selectedAnswers).length;
+      const progressPct = Math.round((answeredCount / currentQuestions.length) * 100);
 
       const visualHtml = q.svg
         ? `<div class="bg-[#FAF9F6] border border-stone-200 p-4 flex justify-center overflow-x-auto">
@@ -1793,31 +2205,58 @@
         : `<span class="font-mono text-[10px] font-bold uppercase bg-stone-100 text-stone-600 px-2 py-0.5">PRACTICE ROOM</span>`;
 
       let resultStrip = '';
-      if (isSubmitted) {
-        let score = 0;
-        currentQuestions.forEach((item, i) => { if (selectedAnswers[i] === item.answer) score++; });
-        const pct = Math.round((score / currentQuestions.length) * 100);
-        const jambEst = Math.round((score / currentQuestions.length) * 400);
+      if (isSubmitted && lastSessionSummary) {
+        const { sessionCorrect, pct, utmeScore, earnedXp, subjTally } = lastSessionSummary;
+        const missedCount = currentQuestions.length - sessionCorrect;
+
+        const breakdownChips = Object.entries(subjTally).map(([subjKey, st]) => {
+          const sPct = Math.round((st.correct / st.answered) * 100);
+          return `<span class="font-mono text-[11px] bg-white/10 px-2.5 py-1 border border-white/15">${escapeHtmlText(formatSubjectTitle(subjKey))}: <strong class="${sPct >= 60 ? 'text-emerald-400' : 'text-amber-300'}">${st.correct}/${st.answered} (${sPct}%)</strong></span>`;
+        }).join('');
+
         resultStrip = `
-          <div class="bg-[#110F0D] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span>
-              <strong>GRADED:</strong> <span class="font-mono font-bold text-[#D49B35]">${score}/${currentQuestions.length} (${pct}%)</span>
-              ${currentRoom === 'jamb' ? ` • <span class="font-mono text-emerald-400">Est. UTME Score: ${jambEst}/400</span>` : ''}
-            </span>
-            <button onclick="loadQuestions(currentRoom)" class="bg-white text-[#110F0D] font-bold px-3 py-1">New Session</button>
+          <div class="bg-[#110F0D] text-white p-5 space-y-4 border-b border-white/10 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-widest text-[#D49B35]">SESSION COMPLETE • +${earnedXp} XP EARNED</div>
+                <div class="font-display text-2xl font-extrabold mt-0.5">
+                  Score: ${sessionCorrect} / ${currentQuestions.length} (${pct}%)
+                  ${currentRoom === 'jamb' ? `<span class="text-emerald-400 text-lg ml-2">• Est. UTME: ${utmeScore}/400</span>` : ''}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${missedCount > 0 ? `<button onclick="retryMissedQuestions()" class="bg-[#D49B35] hover:bg-[#c28b29] text-[#110F0D] font-bold px-3.5 py-2 text-xs uppercase tracking-wider">Retry ${missedCount} Missed →</button>` : ''}
+                <button onclick="shareScoreOnWhatsApp()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-3.5 py-2 text-xs uppercase tracking-wider">Share on WhatsApp</button>
+                <button onclick="loadQuestions(currentRoom)" class="bg-white text-[#110F0D] font-bold px-3.5 py-2 text-xs uppercase tracking-wider">New Paper</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">${breakdownChips}</div>
           </div>
         `;
       }
 
-      const solutionBoxHtml = isSubmitted && q.solution
-        ? `<div class="bg-emerald-50/70 border border-emerald-200 p-4 text-xs text-stone-900 space-y-1">
-             <div class="font-mono text-[10px] font-bold uppercase text-[#0E3B2C]">Worked Solution</div>
+      const solutionBoxHtml = showAnswerState && q.solution
+        ? `<div class="bg-emerald-50/80 border border-emerald-200 p-4 text-xs text-stone-900 space-y-1 animate-pop">
+             <div class="font-mono text-[10px] font-bold uppercase text-[#0E3B2C]">
+               ${revealInstant ? 'Instant Check • Worked Solution' : 'Worked Solution'}
+             </div>
              <div class="min-w-0 break-words">${formatRichMathHtml(q.solution)}</div>
            </div>`
         : '';
 
+      const filteredIndices = currentQuestions
+        .map((_, idx) => idx)
+        .filter(idx => {
+          if (matrixFilter === 'unanswered') return selectedAnswers[idx] === undefined;
+          if (matrixFilter === 'flagged') return Boolean(flaggedQuestions[idx]);
+          return true;
+        });
+
       container.innerHTML = `
         ${resultStrip}
+        <div class="w-full bg-stone-200 h-1 overflow-hidden">
+          <div class="bg-[#0E3B2C] h-full transition-all duration-300" style="width: ${progressPct}%"></div>
+        </div>
         <div class="bg-[#FAF9F6] border-b border-stone-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-mono font-bold text-[#110F0D]">Q${currentIndex + 1} / ${currentQuestions.length}</span>
@@ -1826,12 +2265,13 @@
             <span class="font-mono text-stone-500">${escapeHtmlText(q.year)}</span>
           </div>
           <div class="flex items-center gap-3">
+            <span class="font-mono text-[11px] text-stone-500 hidden sm:inline">${answeredCount}/${currentQuestions.length} Answered</span>
             <span class="font-mono font-bold bg-white border border-stone-300 px-2.5 py-1 text-stone-900">⏱ <span id="cbtTimer">${m}:${s}</span></span>
             ${!isSubmitted ? `<button onclick="submitExam(false)" class="bg-[#110F0D] hover:bg-stone-800 text-white font-bold uppercase tracking-wider px-4 py-1.5">Submit Paper</button>` : ''}
           </div>
         </div>
         <div class="grid lg:grid-cols-12">
-          <div class="lg:col-span-8 p-6 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200 min-w-0">
+          <div class="lg:col-span-8 p-5 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200 min-w-0">
             ${visualHtml}
             <div class="text-base font-medium text-[#110F0D] leading-relaxed min-w-0 break-words">${formatRichMathHtml(q.question)}</div>
             <div class="space-y-2.5">
@@ -1842,12 +2282,12 @@
                 let dotOuterCls = 'border-stone-400 bg-white';
                 let dotInnerCls = 'hidden';
 
-                if (!isSubmitted && isSelected) {
+                if (!showAnswerState && isSelected) {
                   boxCls = 'border-2 border-[#110F0D] bg-stone-50';
                   dotOuterCls = 'border-[#110F0D] bg-[#110F0D]';
                   dotInnerCls = 'block w-1.5 h-1.5 rounded-full bg-white';
                 }
-                if (isSubmitted) {
+                if (showAnswerState) {
                   if (idx === q.answer) {
                     boxCls = 'border-2 border-emerald-700 bg-emerald-50';
                     dotOuterCls = 'border-emerald-700 bg-emerald-700';
@@ -1884,20 +2324,32 @@
             </div>
           </div>
           <div class="lg:col-span-4 p-5 bg-[#FAF9F6] space-y-4">
-            <div class="font-mono text-[11px] font-bold uppercase text-stone-500">Question Matrix</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold uppercase text-stone-500">Question Matrix</span>
+              <div class="flex items-center gap-1 font-mono text-[10px]">
+                <button type="button" onclick="setMatrixFilter('all')" class="px-2 py-0.5 border ${matrixFilter === 'all' ? 'bg-[#110F0D] text-white border-[#110F0D]' : 'bg-white text-stone-600 border-stone-300'}">All</button>
+                <button type="button" onclick="setMatrixFilter('unanswered')" class="px-2 py-0.5 border ${matrixFilter === 'unanswered' ? 'bg-[#110F0D] text-white border-[#110F0D]' : 'bg-white text-stone-600 border-stone-300'}">Left</button>
+                <button type="button" onclick="setMatrixFilter('flagged')" class="px-2 py-0.5 border ${matrixFilter === 'flagged' ? 'bg-[#110F0D] text-white border-[#110F0D]' : 'bg-white text-stone-600 border-stone-300'}">Flag</button>
+              </div>
+            </div>
             <div class="grid grid-cols-5 gap-1.5">
-              ${currentQuestions.map((_, idx) => {
-                let cls = 'bg-white border border-stone-300 text-stone-800';
-                if (idx === currentIndex) cls = 'ring-2 ring-[#110F0D] font-bold bg-white';
-                if (isSubmitted) {
-                  cls = selectedAnswers[idx] === currentQuestions[idx].answer ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-red-600 text-white border-red-600';
-                } else if (flaggedQuestions[idx]) {
-                  cls = 'bg-amber-300 text-stone-950 border-amber-400';
-                } else if (selectedAnswers[idx] !== undefined) {
-                  cls = 'bg-[#110F0D] text-white border-[#110F0D]';
-                }
-                return `<button onclick="jumpTo(${idx})" class="font-mono text-xs h-8 ${cls}">${idx + 1}</button>`;
-              }).join('')}
+              ${filteredIndices.length
+                ? filteredIndices.map(idx => {
+                    let cls = 'bg-white border border-stone-300 text-stone-800';
+                    if (idx === currentIndex) cls = 'ring-2 ring-[#110F0D] font-bold bg-white';
+                    if (isSubmitted) {
+                      cls = selectedAnswers[idx] === currentQuestions[idx].answer ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-red-600 text-white border-red-600';
+                    } else if (flaggedQuestions[idx]) {
+                      cls = 'bg-amber-300 text-stone-950 border-amber-400';
+                    } else if (selectedAnswers[idx] !== undefined) {
+                      cls = 'bg-[#110F0D] text-white border-[#110F0D]';
+                    }
+                    return `<button onclick="jumpTo(${idx})" class="font-mono text-xs h-8 ${cls}">${idx + 1}</button>`;
+                  }).join('')
+                : `<div class="col-span-5 text-center text-xs text-stone-400 py-3">No questions in this filter.</div>`}
+            </div>
+            <div class="pt-3 border-t border-stone-200 flex items-center justify-between text-xs">
+              <button type="button" onclick="returnToCommandCenter()" class="text-stone-500 hover:text-[#110F0D] underline">← Back to Command Center</button>
             </div>
           </div>
         </div>
@@ -1906,12 +2358,31 @@
       typesetMath(container);
     }
 
-    function selectOption(idx) { if (!isSubmitted) { selectedAnswers[currentIndex] = idx; renderWorkstation(); } }
+    function selectOption(idx) {
+      if (!isSubmitted) {
+        selectedAnswers[currentIndex] = idx;
+        renderWorkstation();
+      }
+    }
     function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderWorkstation(); } }
     function nextQuestion() { if (currentIndex < currentQuestions.length - 1) { currentIndex++; renderWorkstation(); } }
     function jumpTo(idx) { currentIndex = idx; renderWorkstation(); }
     function toggleFlag() { flaggedQuestions[currentIndex] = !flaggedQuestions[currentIndex]; renderWorkstation(); }
-    function submitExam() { isSubmitted = true; clearInterval(timerInterval); renderWorkstation(); }
+
+    function submitExam(auto = false) {
+      if (isSubmitted) return;
+      if (!auto) {
+        const unanswered = currentQuestions.length - Object.keys(selectedAnswers).length;
+        if (unanswered > 0 && !confirm(`You still have ${unanswered} unanswered question(s). Submit paper anyway?`)) {
+          return;
+        }
+      }
+      isSubmitted = true;
+      clearInterval(timerInterval);
+      syncMobileStickyBar(false);
+      lastSessionSummary = recordExamPerformance(currentQuestions, selectedAnswers, currentRoom);
+      renderWorkstation();
+    }
 
     document.addEventListener('keydown', (e) => {
       if (!currentQuestions.length) return;
