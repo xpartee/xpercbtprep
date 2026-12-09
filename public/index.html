@@ -44,6 +44,14 @@
       -webkit-font-smoothing: antialiased;
       margin: 0;
       overflow-x: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, select, .allow-select, .allow-select * {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
     .font-display {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -1021,7 +1029,7 @@
             <span>Topic: <strong class="text-[#121715]">${item.topic}</strong></span>
             <span>Question ${heroDemoIdx + 1} of 3</span>
           </div>
-          <div class="text-sm sm:text-base font-medium text-[#121715] leading-relaxed">${formatRichMathHtml(item.question)}</div>
+          <div class="allow-select text-sm sm:text-base font-medium text-[#121715] leading-relaxed">${formatRichMathHtml(item.question)}</div>
           <div class="grid sm:grid-cols-2 gap-2.5 pt-1">
             ${item.options.map((opt, i) => {
               const letter = ['A', 'B', 'C', 'D'][i];
@@ -1044,7 +1052,7 @@
             }).join('')}
           </div>
           ${answered ? `
-            <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 text-xs text-stone-800 space-y-1 animate-pop">
+            <div class="allow-select bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 text-xs text-stone-800 space-y-1 animate-pop">
               <div class="font-bold text-[#0B4F3E]">${picked === item.answer ? '✓ Spot on! +15 XP' : '✗ Good try — here’s the step:'}</div>
               <div>${formatRichMathHtml(item.explanation)}</div>
             </div>
@@ -2282,7 +2290,7 @@
       const answeredCount = Object.keys(selectedAnswers).length;
       const progressPct = Math.round((answeredCount / currentQuestions.length) * 100);
 
-      // Section / Oral English Instruction Banner
+      // Section / Oral English Instruction Banner (Selectable for study)
       const cleanQ = String(q.question || '').trim();
       const rawSection = String(q.section || q.instruction || '').trim();
       const isSingleWordEnglish =
@@ -2297,8 +2305,8 @@
           : '';
 
       const instructionHtml = instructionText
-        ? `<div class="bg-amber-50 border border-amber-200/90 rounded-2xl px-4 py-3 text-xs text-amber-950 leading-relaxed">
-             <span class="font-bold uppercase tracking-wider text-[10px] text-amber-800 block mb-0.5">Section Instruction</span>
+        ? `<div class="allow-select bg-amber-50 border border-amber-200/90 rounded-2xl px-4 py-3 text-xs text-amber-950 leading-relaxed">
+             <span class="font-bold uppercase tracking-wider text-[10px] text-amber-800 block mb-0.5 select-none">Section Instruction</span>
              ${formatRichMathHtml(instructionText)}
            </div>`
         : '';
@@ -2369,8 +2377,8 @@
       }
 
       const solutionBoxHtml = showAnswerState && q.solution
-        ? `<div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 text-xs text-stone-900 space-y-1.5 animate-pop">
-             <div class="text-xs font-bold text-[#0B4F3E]">
+        ? `<div class="allow-select bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 text-xs text-stone-900 space-y-1.5 animate-pop">
+             <div class="text-xs font-bold text-[#0B4F3E] select-none">
                ${revealInstant ? 'Instant Check • Worked Solution' : 'Worked Solution'}
              </div>
              <div class="min-w-0 break-words">${formatRichMathHtml(q.solution)}</div>
@@ -2408,7 +2416,7 @@
           <div class="lg:col-span-8 p-5 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-stone-200/80 min-w-0">
             ${instructionHtml}
             ${visualHtml}
-            <div class="text-base font-medium text-[#121715] leading-relaxed min-w-0 break-words">${formatRichMathHtml(q.question)}</div>
+            <div class="allow-select text-base font-medium text-[#121715] leading-relaxed min-w-0 break-words">${formatRichMathHtml(q.question)}</div>
             <div class="space-y-2.5">
               ${q.options.map((opt, idx) => {
                 const letter = ['A', 'B', 'C', 'D'][idx];
@@ -2552,7 +2560,7 @@
         return `
           <div class="p-3.5 rounded-2xl border ${m.role === 'user' ? 'bg-white border-stone-200 text-[#121715]' : 'bg-emerald-50/80 border-emerald-200 text-stone-900'} space-y-1">
             <div class="text-[11px] font-bold ${m.role === 'user' ? 'text-stone-500' : 'text-[#0B4F3E]'}">${m.role === 'user' ? 'You' : 'Tutor'}</div>
-            <div class="tutor-message-body min-w-0 break-words">${bodyHtml}</div>
+            <div class="allow-select tutor-message-body min-w-0 break-words">${bodyHtml}</div>
           </div>
         `;
       }).join('');
